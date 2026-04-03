@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ingresos - Biometric Access</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <style>
+    .ingresos-stack {
+      display: grid;
+      gap: 1.5rem;
+    }
+    .ingresos-panel {
+      background: #f9f9f9;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #d8e1ec;
+    }
+    .ingresos-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem 1.25rem;
+      align-items: start;
+    }
+    .ingresos-form-grid .campo-completo {
+      grid-column: 1 / -1;
+    }
+    .ingresos-panel input,
+    .ingresos-panel select,
+    .ingresos-panel textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .ingresos-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .ingresos-busqueda {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .ingresos-busqueda input {
+      min-width: 300px;
+      max-width: 100%;
+    }
+    .ingresos-tabla-wrap {
+      overflow-x: auto;
+      border: 1px solid #e6e6e6;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .ingresos-tabla {
+      width: 100%;
+      min-width: 860px;
+      border-collapse: collapse;
+    }
+    .ingresos-tabla thead tr {
+      background: #f5f7fb;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .badge-activo {
+      background: #eaf7ee;
+      color: #1f6b3b;
+    }
+    .badge-finalizado {
+      background: #eef4fb;
+      color: #1b3555;
+    }
+    .info-box {
+      padding: 0.8rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #d8e1ec;
+      background: #eef4fb;
+      color: #1b3555;
+      font-weight: 600;
+      word-break: break-word;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+    }
+    .acciones-formulario {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .campo-referencia.oculto,
+    .motivo-bloque.oculto,
+    .visitante-resumen.oculto {
+      display: none;
+    }
+    .helper-text {
+      margin: 0.35rem 0 0;
+      color: #55708f;
+      font-size: 0.92rem;
+    }
+    .helper-text.error {
+      color: #a12d2f;
+    }
+    .helper-text.success {
+      color: #1f6b3b;
+    }
+    @media (max-width: 1100px) {
+      .ingresos-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 768px) {
+      .ingresos-busqueda input {
+        min-width: 100%;
+      }
+      .ingresos-tabla {
+        min-width: 760px;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-container">
+    <div class="logo-nombre">
+      <img th:src="@{/img/logo.png}" alt="Logo">
+      <h1 style="margin: 0;">Biometric Access</h1>
+    </div>
+    <div class="perfil-dropdown">
+      <button class="perfil-btn">
+        <span th:text="${nombreUsuario}">Nombre Usuario</span>
+      </button>
+      <div class="perfil-menu">
+        <a th:href="@{/dashboard}">Panel</a>
+        <a th:href="@{/perfil}">Perfil</a>
+        <a th:href="@{/logout}">Cerrar sesion</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard-wrapper">
+  <div th:replace="~{fragments/menu :: sidebar}"></div>
+  <section class="container dashboard-contenido">
+    <h2>Gestion de ingresos</h2>
+    <p>Desde esta vista puedes registrar ingresos peatonales, con equipo o con vehiculo. La salida solo se controla cuando el ingreso involucra un equipo o vehiculo.</p>
+
+    <div th:if="${ok == 'registrado'}" style="padding:.85rem 1rem; border-radius:8px; background:#eaf7ee; color:#1f6b3b; margin-bottom:1rem;">
+      Ingreso registrado correctamente.
+    </div>
+    <div th:if="${ok == 'salida'}" style="padding:.85rem 1rem; border-radius:8px; background:#eef4fb; color:#1b3555; margin-bottom:1rem;">
+      Salida cerrada correctamente.
+    </div>
+    <div th:if="${error}" style="padding:.85rem 1rem; border-radius:8px; background:#fdecec; color:#a12d2f; margin-bottom:1rem;" th:text="${error}"></div>
+
+    <div class="ingresos-stack">
+      <section class="ingresos-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem; flex-wrap:wrap;">
+          <h3 style="margin:0;">Registrar ingreso</h3>
+          <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+            <a th:href="@{/ingresos/qr}">Ingreso rapido por QR</a>
+            <div class="info-box" style="min-height:auto;">
+              Usuario que registra: <span style="margin-left:.35rem;" th:text="${usuarioRegistraNombre}">Usuario</span>
+            </div>
+          </div>
+        </div>
+
+        <form id="formIngreso" th:action="@{/ingresos/registrar}" method="post" class="ingresos-form-grid">
+          <div>
+            <label>Codigo o documento del personal</label>
+            <input id="identificadorVisitanteInput" type="text" name="identificadorVisitante" required>
+            <p class="helper-text">Escribe el codigo del personal o el numero de documento.</p>
+          </div>
+
+          <div>
+            <label>Tipo de ingreso</label>
+            <select id="tipoIngresoSelect" name="tipoIngreso" required>
+              <option th:each="tipoItem : ${tiposIngresoDisponibles}" th:value="${tipoItem}" th:text="${tipoItem}" th:selected="${tipoItem == tipoIngreso}"></option>
+            </select>
+          </div>
+
+          <div class="campo-completo visitante-resumen oculto" id="visitanteResumen">
+            <label>Personal identificado</label>
+            <div class="info-box" id="visitanteResumenTexto">Aun no se ha identificado personal.</div>
+          </div>
+
+          <div class="campo-referencia oculto" id="campoReferenciaActivo">
+            <label id="referenciaActivoLabel">Referencia</label>
+            <select id="referenciaActivoInput" name="referenciaActivo">
+              <option value="">Selecciona una referencia</option>
+            </select>
+            <p class="helper-text" id="referenciaActivoHelper">Selecciona una referencia asociada al personal.</p>
+          </div>
+
+          <div>
+            <label>Fecha y hora de ingreso</label>
+            <div class="info-box">Se asigna automaticamente al registrar.</div>
+          </div>
+
+          <div class="motivo-bloque" id="motivoSelectBloque">
+            <label>Motivo de visita</label>
+            <select id="motivoVisitaSelect">
+              <option value="">Selecciona un motivo</option>
+              <option value="Formacion">Formacion</option>
+              <option value="Jornada laboral">Jornada laboral</option>
+              <option value="Actividad institucional">Actividad institucional</option>
+            </select>
+            <p class="helper-text" id="motivoSelectHelper">El motivo se ajusta automaticamente segun el perfil de la persona.</p>
+          </div>
+
+          <div class="motivo-bloque oculto" id="motivoInputBloque">
+            <label>Motivo de visita</label>
+            <input id="motivoVisitaInput" type="text" name="motivoVisita" placeholder="Ejemplo: reunion, entrega de documentos, visita institucional">
+            <p class="helper-text">Para personal externo puedes registrar el motivo libremente.</p>
+          </div>
+
+          <input id="motivoVisitaHidden" type="hidden" name="motivoVisita">
+
+          <div class="campo-completo">
+            <label>Observaciones</label>
+            <textarea name="observaciones" rows="3" placeholder="Opcional"></textarea>
+          </div>
+
+          <div class="campo-completo acciones-formulario">
+            <button type="submit">Registrar ingreso</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="ingresos-panel">
+        <div class="ingresos-toolbar">
+          <h3 style="margin:0;">Listado de ingresos</h3>
+          <form class="ingresos-busqueda" method="get" th:action="@{/ingresos}">
+            <input type="text" name="filtro" th:value="${filtro}" placeholder="Buscar por personal, documento, tipo, referencia, estado o motivo">
+            <button type="submit">Buscar</button>
+            <a th:href="@{/ingresos}">Limpiar</a>
+          </form>
+        </div>
+
+        <div class="ingresos-tabla-wrap">
+          <table class="ingresos-tabla tabla-compacta">
+            <thead>
+            <tr>
+              <th>Ingreso</th>
+              <th>Salida</th>
+              <th>Personal</th>
+              <th>Documento</th>
+              <th>Tipo</th>
+              <th>Referencia</th>
+              <th>Motivo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(registros)}">
+              <td colspan="9" style="padding:14px; text-align:center; opacity:.75;">No hay ingresos para mostrar.</td>
+            </tr>
+            <tr th:each="ingreso, i : ${registros}" th:style="${i.index % 2 == 0} ? 'background:#ffffff;' : 'background:#fbfcff;'">
+              <td th:text="${#temporals.format(ingreso.fechaHoraIngreso, 'dd/MM/yyyy HH:mm')}"></td>
+              <td th:text="${ingreso.fechaHoraSalida != null ? #temporals.format(ingreso.fechaHoraSalida, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+              <td th:text="${ingreso.visitante.nombres + ' ' + ingreso.visitante.apellidos}"></td>
+              <td th:text="${ingreso.visitante.numeroDocumento}"></td>
+              <td th:text="${ingreso.tipoIngreso}"></td>
+              <td th:text="${ingreso.equipo != null ? ingreso.equipo.serial : (ingreso.vehiculo != null ? ingreso.vehiculo.placa : '-')}"></td>
+              <td th:text="${ingreso.motivoVisita != null ? ingreso.motivoVisita : '-'}"></td>
+              <td>
+                <span class="badge"
+                      th:classappend="${ingreso.estadoIngreso == 'ACTIVO'} ? ' badge-activo' : ' badge-finalizado'"
+                      th:text="${ingreso.estadoIngreso}">ACTIVO</span>
+              </td>
+              <td>
+                <details th:if="${ingreso.estadoIngreso == 'ACTIVO'}" class="acciones-menu">
+                  <summary class="acciones-menu-btn">Acciones</summary>
+                  <div class="acciones-menu-panel">
+                    <form th:action="@{/ingresos/{id}/cerrar(id=${ingreso.id})}" method="post" style="margin:0;">
+                      <button class="accion-btn accion-secundaria" type="submit">Cerrar salida</button>
+                    </form>
+                  </div>
+                </details>
+                <span th:unless="${ingreso.estadoIngreso == 'ACTIVO'}" class="texto-secundario">Finalizado</span>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Biometric Access. Todos los derechos reservados.</p>
+</footer>
+
+<script>
+  (function () {
+    const formIngreso = document.getElementById('formIngreso');
+    const tipoIngresoSelect = document.getElementById('tipoIngresoSelect');
+    const identificadorVisitanteInput = document.getElementById('identificadorVisitanteInput');
+    const campoReferenciaActivo = document.getElementById('campoReferenciaActivo');
+    const referenciaActivoLabel = document.getElementById('referenciaActivoLabel');
+    const referenciaActivoInput = document.getElementById('referenciaActivoInput');
+    const referenciaActivoHelper = document.getElementById('referenciaActivoHelper');
+    const visitanteResumen = document.getElementById('visitanteResumen');
+    const visitanteResumenTexto = document.getElementById('visitanteResumenTexto');
+    const motivoSelectBloque = document.getElementById('motivoSelectBloque');
+    const motivoInputBloque = document.getElementById('motivoInputBloque');
+    const motivoVisitaSelect = document.getElementById('motivoVisitaSelect');
+    const motivoVisitaInput = document.getElementById('motivoVisitaInput');
+    const motivoVisitaHidden = document.getElementById('motivoVisitaHidden');
+    const motivoSelectHelper = document.getElementById('motivoSelectHelper');
+    let perfilVisitanteActual = '';
+
+    if (!formIngreso || !tipoIngresoSelect || !identificadorVisitanteInput || !campoReferenciaActivo || !referenciaActivoLabel || !referenciaActivoInput || !referenciaActivoHelper || !visitanteResumen || !visitanteResumenTexto || !motivoSelectBloque || !motivoInputBloque || !motivoVisitaSelect || !motivoVisitaInput || !motivoVisitaHidden || !motivoSelectHelper) {
+      return;
+    }
+
+    function limpiarOpciones(textoBase) {
+      referenciaActivoInput.innerHTML = '';
+      const opcion = document.createElement('option');
+      opcion.value = '';
+      opcion.textContent = textoBase;
+      referenciaActivoInput.appendChild(opcion);
+    }
+
+    function limpiarVisitante() {
+      perfilVisitanteActual = '';
+      visitanteResumen.classList.add('oculto');
+      visitanteResumenTexto.textContent = 'Aun no se ha identificado personal.';
+      configurarMotivo('');
+    }
+
+    function configurarMotivo(perfil) {
+      perfilVisitanteActual = perfil || '';
+      const esVisitanteExterno = perfilVisitanteActual === 'VISITANTE';
+
+      motivoInputBloque.classList.toggle('oculto', !esVisitanteExterno);
+      motivoSelectBloque.classList.toggle('oculto', esVisitanteExterno);
+
+      if (esVisitanteExterno) {
+        motivoVisitaSelect.value = '';
+        motivoVisitaInput.required = true;
+        motivoSelectHelper.textContent = 'Para personal externo el motivo se registra libremente.';
+        return;
+      }
+
+      motivoVisitaInput.value = '';
+      motivoVisitaInput.required = false;
+
+      if (perfilVisitanteActual === 'APRENDIZ') {
+        motivoVisitaSelect.value = 'Formacion';
+        motivoSelectHelper.textContent = 'Motivo sugerido para aprendices: Formacion.';
+        return;
+      }
+
+      if (perfilVisitanteActual === 'INSTRUCTOR' || perfilVisitanteActual === 'FUNCIONARIO') {
+        motivoVisitaSelect.value = 'Jornada laboral';
+        motivoSelectHelper.textContent = 'Motivo sugerido para instructores y funcionarios: Jornada laboral.';
+        return;
+      }
+
+      motivoVisitaSelect.value = '';
+      motivoSelectHelper.textContent = 'El motivo se ajusta automaticamente segun el perfil de la persona.';
+    }
+
+    async function consultarContexto() {
+      const identificador = identificadorVisitanteInput.value.trim();
+      if (!identificador) {
+        limpiarVisitante();
+        limpiarOpciones('Selecciona una referencia');
+        return null;
+      }
+
+      const params = new URLSearchParams({
+        identificadorVisitante: identificador,
+        tipoIngreso: tipoIngresoSelect.value
+      });
+
+      try {
+        const response = await fetch(`/ingresos/referencias?${params.toString()}`, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          limpiarVisitante();
+          limpiarOpciones('No hay opciones disponibles');
+          referenciaActivoHelper.textContent = data.error || 'No fue posible cargar la informacion del personal.';
+          referenciaActivoHelper.classList.add('error');
+          return null;
+        }
+
+        visitanteResumen.classList.remove('oculto');
+        visitanteResumenTexto.textContent = `${data.codigoVisitante} - ${data.nombreVisitante} (${data.perfilVisitante})`;
+        configurarMotivo(data.perfilVisitante);
+        referenciaActivoHelper.classList.remove('error');
+        return data;
+      } catch (error) {
+        limpiarVisitante();
+        limpiarOpciones('No hay opciones disponibles');
+        referenciaActivoHelper.textContent = 'No fue posible cargar la informacion del personal.';
+        referenciaActivoHelper.classList.add('error');
+        return null;
+      }
+    }
+
+    async function actualizarCampoReferencia() {
+      const tipo = tipoIngresoSelect.value;
+      const requiereReferencia = tipo === 'CON_EQUIPO' || tipo === 'CON_VEHICULO';
+
+      campoReferenciaActivo.classList.toggle('oculto', !requiereReferencia);
+      referenciaActivoInput.required = requiereReferencia;
+
+      if (!requiereReferencia) {
+        referenciaActivoLabel.textContent = 'Referencia';
+        limpiarOpciones('Selecciona una referencia');
+        referenciaActivoHelper.textContent = 'No se requiere referencia para ingresos peatonales.';
+        referenciaActivoHelper.classList.remove('error');
+        await consultarContexto();
+        return;
+      }
+
+      referenciaActivoLabel.textContent = tipo === 'CON_EQUIPO' ? 'Equipo asignado' : 'Vehiculo asignado';
+      limpiarOpciones('Cargando opciones...');
+
+      const data = await consultarContexto();
+      if (!data) {
+        return;
+      }
+
+      limpiarOpciones('Selecciona una referencia');
+      const items = Array.isArray(data.items) ? data.items : [];
+
+      if (!items.length) {
+        referenciaActivoHelper.textContent = tipo === 'CON_EQUIPO'
+                ? 'La persona no tiene equipos activos registrados.'
+                : 'La persona no tiene vehiculos activos registrados.';
+        referenciaActivoHelper.classList.remove('error');
+        return;
+      }
+
+      items.forEach((item) => {
+        const option = document.createElement('option');
+        option.value = item.valor;
+        option.textContent = item.texto;
+        referenciaActivoInput.appendChild(option);
+      });
+
+      referenciaActivoHelper.textContent = tipo === 'CON_EQUIPO'
+              ? 'Selecciona uno de los equipos activos del personal.'
+              : 'Selecciona uno de los vehiculos activos del personal.';
+      referenciaActivoHelper.classList.add('success');
+      referenciaActivoHelper.classList.remove('error');
+    }
+
+    formIngreso.addEventListener('submit', function () {
+      motivoVisitaHidden.value = perfilVisitanteActual === 'VISITANTE'
+              ? motivoVisitaInput.value.trim()
+              : motivoVisitaSelect.value;
+    });
+
+    tipoIngresoSelect.addEventListener('change', actualizarCampoReferencia);
+    identificadorVisitanteInput.addEventListener('change', actualizarCampoReferencia);
+    identificadorVisitanteInput.addEventListener('blur', actualizarCampoReferencia);
+    actualizarCampoReferencia();
+  })();
+</script>
+</body>
+</html>
+
+
+
+

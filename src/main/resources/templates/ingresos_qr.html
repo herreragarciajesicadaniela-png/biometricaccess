@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ingreso rapido por QR - Biometric Access</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <style>
+    .qr-stack {
+      display: grid;
+      gap: 1.5rem;
+    }
+    .qr-panel {
+      background: #f9f9f9;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #d8e1ec;
+    }
+    .qr-reader {
+      max-width: 560px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #d8e1ec;
+      border-radius: 18px;
+      padding: 1.25rem;
+      box-shadow: 0 16px 32px rgba(13, 32, 67, 0.08);
+    }
+    #reader {
+      width: 100%;
+      min-height: 340px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #f2f6fb;
+    }
+    .qr-manual {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #d8e1ec;
+    }
+    .qr-manual-fila {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .qr-manual-fila input {
+      flex: 1;
+      min-width: 240px;
+      margin-bottom: 0;
+    }
+    .estado-centro {
+      text-align: center;
+    }
+    .paso-flujo {
+      display: none;
+    }
+    .paso-flujo.activo {
+      display: block;
+    }
+    .paso-card {
+      max-width: 760px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+      border: 1px solid #d9e5f1;
+      border-radius: 22px;
+      padding: 1.6rem;
+      box-shadow: 0 18px 34px rgba(13, 32, 67, 0.08);
+    }
+    .paso-titulo {
+      margin: 0 0 0.45rem;
+      text-align: center;
+      color: #17385e;
+    }
+    .paso-subtitulo {
+      margin: 0 0 1.1rem;
+      text-align: center;
+      color: #587392;
+    }
+    .persona-identificada {
+      display: grid;
+      gap: 0.65rem;
+      margin-bottom: 1.2rem;
+    }
+    .tipo-ingreso-opciones {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    .tipo-ingreso-btn {
+      background: #ffffff;
+      color: #17385e;
+      border: 1px solid #c8d7e8;
+      border-radius: 18px;
+      padding: 1.1rem 1rem;
+      box-shadow: none;
+      text-align: left;
+    }
+    .tipo-ingreso-btn strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 0.22rem;
+    }
+    .tipo-ingreso-btn span {
+      display: block;
+      color: #5d7288;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .tipo-ingreso-btn:hover span,
+    .tipo-ingreso-btn.activo span {
+      color: inherit;
+    }
+    .tipo-ingreso-btn.activo {
+      background: linear-gradient(135deg, #0d63ba 0%, #2f86df 100%);
+      color: #ffffff;
+      border-color: #0d63ba;
+      box-shadow: 0 12px 20px rgba(13, 99, 186, 0.18);
+    }
+    .selector-card {
+      display: grid;
+      gap: 1rem;
+    }
+    .selector-card select,
+    .selector-card textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .selector-acciones {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .registro-activo-box {
+      display: none;
+      margin-top: 0.5rem;
+      padding: 1rem;
+      border: 1px solid #d9e5f1;
+      border-radius: 16px;
+      background: #f7fbff;
+      gap: 0.9rem;
+    }
+    .registro-activo-box.activo {
+      display: grid;
+    }
+    .registro-activo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    .registro-activo-grid .campo-completo {
+      grid-column: 1 / -1;
+    }
+    .boton-enlace {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.78rem 1.15rem;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      background: #eef4fb;
+      color: #17385e;
+      border: 1px solid #d2e0ef;
+    }
+    .boton-enlace:hover {
+      background: #e5eef8;
+      color: #0d63ba;
+    }
+    .boton-secundario {
+      background: #eef4fb;
+      color: #17385e;
+      border: 1px solid #d2e0ef;
+      box-shadow: none;
+    }
+    .boton-secundario:hover {
+      background: #e5eef8;
+      color: #0d63ba;
+    }
+    .success-card {
+      text-align: center;
+      display: grid;
+      gap: 0.9rem;
+    }
+    .success-icono {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #eaf7ee;
+      color: #1f6b3b;
+      font-size: 2rem;
+      font-weight: 800;
+    }
+    .helper-text {
+      margin: 0.35rem 0 0;
+      color: #55708f;
+      font-size: 0.92rem;
+    }
+    .helper-text.error {
+      color: #a12d2f;
+    }
+    .helper-text.success {
+      color: #1f6b3b;
+    }
+    @media (max-width: 1100px) {
+      .tipo-ingreso-opciones {
+        grid-template-columns: 1fr;
+      }
+      .registro-activo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-container">
+    <div class="logo-nombre">
+      <img th:src="@{/img/logo.png}" alt="Logo">
+      <h1 style="margin: 0;">Biometric Access</h1>
+    </div>
+    <div class="perfil-dropdown">
+      <button class="perfil-btn">
+        <span th:text="${nombreUsuario}">Nombre Usuario</span>
+      </button>
+      <div class="perfil-menu">
+        <a th:href="@{/dashboard}">Panel</a>
+        <a th:href="@{/perfil}">Perfil</a>
+        <a th:href="@{/logout}">Cerrar sesion</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard-wrapper">
+  <div th:replace="~{fragments/menu :: sidebar}"></div>
+  <section class="container dashboard-contenido">
+    <h2>Ingreso rapido por QR</h2>
+    <p>Escanea el codigo QR del personal para registrar su acceso en pocos pasos.</p>
+
+    <div th:if="${error}" class="estado-error" th:text="${error}"></div>
+
+    <div class="qr-stack">
+      <section class="qr-panel paso-flujo activo" id="pasoScanner">
+        <div class="qr-reader">
+          <h3 class="estado-centro" style="margin-top: 0;">Escaner QR</h3>
+          <div id="reader"></div>
+          <p id="estadoScanner" class="helper-text estado-centro">Permite el acceso a la camara para escanear el QR.</p>
+
+          <div class="qr-manual">
+            <p class="helper-text estado-centro">Si el lector no detecta el QR, puedes pegar el token manualmente.</p>
+            <div class="qr-manual-fila">
+              <input id="qrTokenInput" type="text" name="qrToken" placeholder="Pega aqui el token QR">
+              <button type="button" id="consultarQrBtn">Consultar QR</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="qr-panel paso-flujo" id="pasoTipo">
+        <div class="paso-card">
+          <h3 class="paso-titulo">¿Cómo ingresa hoy?</h3>
+          <p class="paso-subtitulo">Elige la modalidad de ingreso para continuar.</p>
+
+          <div class="persona-identificada">
+            <label>Personal identificado</label>
+            <div class="info-box" id="visitanteResumenTexto">Aun no se ha identificado personal.</div>
+          </div>
+
+          <div class="tipo-ingreso-opciones">
+            <button type="button" class="tipo-ingreso-btn" data-tipo="PEATONAL">
+              <strong>Ingreso peatonal</strong>
+              <span>Registra el acceso y finaliza automaticamente.</span>
+            </button>
+            <button type="button" class="tipo-ingreso-btn" data-tipo="CON_EQUIPO">
+              <strong>Con equipo</strong>
+              <span>Selecciona uno de los equipos asociados o registra uno nuevo.</span>
+            </button>
+            <button type="button" class="tipo-ingreso-btn" data-tipo="CON_VEHICULO">
+              <strong>Con vehiculo</strong>
+              <span>Selecciona un vehiculo existente o registra uno nuevo.</span>
+            </button>
+          </div>
+
+          <div class="selector-acciones" style="margin-top: 1.2rem;">
+            <button type="button" class="boton-secundario" id="volverAScannerBtn">Escanear otro QR</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="qr-panel paso-flujo" id="pasoReferencia">
+        <div class="paso-card selector-card">
+          <h3 class="paso-titulo" id="referenciaPasoTitulo">Selecciona la referencia</h3>
+          <p class="paso-subtitulo" id="referenciaPasoSubtitulo">Elige el activo con el que se registrara el ingreso.</p>
+
+          <div class="persona-identificada">
+            <label>Personal identificado</label>
+            <div class="info-box" id="visitanteResumenTextoReferencia">Aun no se ha identificado personal.</div>
+          </div>
+
+          <div>
+            <label id="referenciaActivoLabel">Referencia</label>
+            <select id="referenciaActivoInput" name="referenciaActivo">
+              <option value="">Selecciona una referencia</option>
+            </select>
+            <p class="helper-text" id="referenciaActivoHelper">Selecciona una referencia asociada al personal.</p>
+          </div>
+
+          <div id="motivoBloqueQr">
+            <label for="motivoVisitaInput">Motivo de visita</label>
+            <input id="motivoVisitaInput" type="text" placeholder="Ejemplo: jornada laboral, visita institucional, entrega de equipos">
+            <p class="helper-text">Puedes ajustar el motivo antes de registrar el ingreso.</p>
+          </div>
+
+          <div>
+            <label for="observacionesInput">Observaciones</label>
+            <textarea id="observacionesInput" rows="3" placeholder="Opcional"></textarea>
+          </div>
+
+          <div class="selector-acciones">
+            <button type="button" id="registrarActivoBtn">Registrar ingreso</button>
+            <button type="button" id="mostrarRegistroActivoBtn" class="boton-enlace">Registrar otro activo</button>
+            <button type="button" class="boton-secundario" id="volverATiposBtn">Volver</button>
+          </div>
+
+          <div class="registro-activo-box" id="registroActivoBox">
+            <div>
+              <h4 id="registroActivoTitulo" style="margin: 0 0 0.25rem; color: #17385e;">Registrar nuevo activo</h4>
+              <p id="registroActivoSubtitulo" class="helper-text" style="margin-top: 0;">Completa los datos para registrar el activo y continuar con el ingreso.</p>
+            </div>
+
+            <div class="registro-activo-grid">
+              <div>
+                <label id="campoTipoActivoLabel" for="campoTipoActivoInput">Tipo</label>
+                <select id="campoTipoActivoInput">
+                  <option value="">Selecciona una opcion</option>
+                </select>
+              </div>
+              <div>
+                <label id="campoReferenciaNuevoLabel" for="campoReferenciaNuevoInput">Referencia</label>
+                <input id="campoReferenciaNuevoInput" type="text" placeholder="">
+              </div>
+              <div>
+                <label for="campoMarcaActivoInput">Marca</label>
+                <input id="campoMarcaActivoInput" type="text" placeholder="Opcional">
+              </div>
+              <div>
+                <label for="campoModeloActivoInput">Modelo</label>
+                <input id="campoModeloActivoInput" type="text" placeholder="Opcional">
+              </div>
+              <div>
+                <label for="campoColorActivoInput">Color</label>
+                <input id="campoColorActivoInput" type="text" placeholder="Opcional">
+              </div>
+              <div class="campo-completo">
+                <label for="campoObservacionesActivoInput">Observaciones del activo</label>
+                <textarea id="campoObservacionesActivoInput" rows="3" placeholder="Opcional"></textarea>
+              </div>
+            </div>
+
+            <p class="helper-text" id="registroActivoHelper">Al guardar, se registrará el activo y también el ingreso de la persona.</p>
+
+            <div class="selector-acciones">
+              <button type="button" id="guardarActivoEIngresoBtn">Guardar activo e ingreso</button>
+              <button type="button" class="boton-secundario" id="ocultarRegistroActivoBtn">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="qr-panel paso-flujo" id="pasoExito">
+        <div class="paso-card success-card">
+          <div class="success-icono">✓</div>
+          <h3 class="paso-titulo" style="margin-bottom: 0;">Ingreso exitoso</h3>
+          <p class="paso-subtitulo" id="mensajeExito">El ingreso fue registrado correctamente.</p>
+          <div class="selector-acciones" style="justify-content: center;">
+            <button type="button" id="nuevoIngresoBtn">Escanear otro QR</button>
+            <a class="boton-enlace" th:href="@{/ingresos}">Ver modulo de ingresos</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Biometric Access. Todos los derechos reservados.</p>
+</footer>
+
+<script src="https://unpkg.com/html5-qrcode" defer></script>
+<script>
+  (function () {
+    const pasoScanner = document.getElementById('pasoScanner');
+    const pasoTipo = document.getElementById('pasoTipo');
+    const pasoReferencia = document.getElementById('pasoReferencia');
+    const pasoExito = document.getElementById('pasoExito');
+    const qrTokenInput = document.getElementById('qrTokenInput');
+    const consultarQrBtn = document.getElementById('consultarQrBtn');
+    const volverAScannerBtn = document.getElementById('volverAScannerBtn');
+    const volverATiposBtn = document.getElementById('volverATiposBtn');
+    const nuevoIngresoBtn = document.getElementById('nuevoIngresoBtn');
+    const registrarActivoBtn = document.getElementById('registrarActivoBtn');
+    const mostrarRegistroActivoBtn = document.getElementById('mostrarRegistroActivoBtn');
+    const registroActivoBox = document.getElementById('registroActivoBox');
+    const registroActivoTitulo = document.getElementById('registroActivoTitulo');
+    const registroActivoSubtitulo = document.getElementById('registroActivoSubtitulo');
+    const registroActivoHelper = document.getElementById('registroActivoHelper');
+    const campoTipoActivoInput = document.getElementById('campoTipoActivoInput');
+    const campoReferenciaNuevoInput = document.getElementById('campoReferenciaNuevoInput');
+    const campoMarcaActivoInput = document.getElementById('campoMarcaActivoInput');
+    const campoModeloActivoInput = document.getElementById('campoModeloActivoInput');
+    const campoColorActivoInput = document.getElementById('campoColorActivoInput');
+    const campoObservacionesActivoInput = document.getElementById('campoObservacionesActivoInput');
+    const guardarActivoEIngresoBtn = document.getElementById('guardarActivoEIngresoBtn');
+    const ocultarRegistroActivoBtn = document.getElementById('ocultarRegistroActivoBtn');
+    const visitanteResumenTexto = document.getElementById('visitanteResumenTexto');
+    const visitanteResumenTextoReferencia = document.getElementById('visitanteResumenTextoReferencia');
+    const referenciaActivoInput = document.getElementById('referenciaActivoInput');
+    const referenciaActivoLabel = document.getElementById('referenciaActivoLabel');
+    const referenciaActivoHelper = document.getElementById('referenciaActivoHelper');
+    const referenciaPasoTitulo = document.getElementById('referenciaPasoTitulo');
+    const referenciaPasoSubtitulo = document.getElementById('referenciaPasoSubtitulo');
+    const motivoVisitaInput = document.getElementById('motivoVisitaInput');
+    const observacionesInput = document.getElementById('observacionesInput');
+    const estadoScanner = document.getElementById('estadoScanner');
+    const mensajeExito = document.getElementById('mensajeExito');
+    const tipoIngresoBtns = document.querySelectorAll('.tipo-ingreso-btn');
+
+    let html5QrCode = null;
+    let scannerActivo = false;
+    let flujoActual = {
+      qrToken: '',
+      identificador: '',
+      nombre: '',
+      perfil: '',
+      tipoIngreso: '',
+      items: []
+    };
+
+    if (!pasoScanner || !pasoTipo || !pasoReferencia || !pasoExito || !qrTokenInput || !consultarQrBtn || !visitanteResumenTexto || !visitanteResumenTextoReferencia || !referenciaActivoInput || !referenciaActivoLabel || !referenciaActivoHelper || !referenciaPasoTitulo || !referenciaPasoSubtitulo || !motivoVisitaInput || !observacionesInput || !estadoScanner || !mensajeExito || !tipoIngresoBtns.length || !mostrarRegistroActivoBtn || !registroActivoBox || !registroActivoTitulo || !registroActivoSubtitulo || !registroActivoHelper || !campoTipoActivoInput || !campoReferenciaNuevoInput || !guardarActivoEIngresoBtn || !ocultarRegistroActivoBtn) {
+      return;
+    }
+
+    function mostrarPaso(paso) {
+      [pasoScanner, pasoTipo, pasoReferencia, pasoExito].forEach((elemento) => {
+        elemento.classList.toggle('activo', elemento === paso);
+      });
+    }
+
+    function limpiarOpciones(textoBase) {
+      referenciaActivoInput.innerHTML = '';
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = textoBase;
+      referenciaActivoInput.appendChild(option);
+    }
+
+    async function detenerScanner() {
+      if (html5QrCode && scannerActivo) {
+        try {
+          await html5QrCode.stop();
+        } catch (error) {
+          console.warn('No fue posible detener el escaner QR.', error);
+        }
+        scannerActivo = false;
+      }
+    }
+
+    function reiniciarEstadoFlujo() {
+      flujoActual = {
+        qrToken: '',
+        identificador: '',
+        nombre: '',
+        perfil: '',
+        tipoIngreso: '',
+        items: []
+      };
+      qrTokenInput.value = '';
+      visitanteResumenTexto.textContent = 'Aun no se ha identificado personal.';
+      visitanteResumenTextoReferencia.textContent = 'Aun no se ha identificado personal.';
+      motivoVisitaInput.value = '';
+      observacionesInput.value = '';
+      campoTipoActivoInput.innerHTML = '<option value="">Selecciona una opcion</option>';
+      campoReferenciaNuevoInput.value = '';
+      campoMarcaActivoInput.value = '';
+      campoModeloActivoInput.value = '';
+      campoColorActivoInput.value = '';
+      campoObservacionesActivoInput.value = '';
+      registroActivoHelper.textContent = 'Al guardar, se registrará el activo y también el ingreso de la persona.';
+      registroActivoHelper.classList.remove('error', 'success');
+      registroActivoBox.classList.remove('activo');
+      limpiarOpciones('Selecciona una referencia');
+      referenciaActivoHelper.textContent = 'Selecciona una referencia asociada al personal.';
+      referenciaActivoHelper.classList.remove('error', 'success');
+      mensajeExito.textContent = 'El ingreso fue registrado correctamente.';
+      mostrarPaso(pasoScanner);
+    }
+
+    function poblarFormularioActivo(tipoIngreso) {
+      const esEquipo = tipoIngreso === 'CON_EQUIPO';
+      registroActivoTitulo.textContent = esEquipo ? 'Registrar nuevo equipo' : 'Registrar nuevo vehículo';
+      registroActivoSubtitulo.textContent = esEquipo
+        ? 'Completa los datos del equipo y el ingreso quedará registrado en el mismo paso.'
+        : 'Completa los datos del vehículo y el ingreso quedará registrado en el mismo paso.';
+
+      campoTipoActivoInput.innerHTML = '<option value="">Selecciona una opcion</option>';
+      (esEquipo
+        ? ['PORTATIL', 'CELULAR', 'TABLET', 'OTRO']
+        : ['CARRO', 'MOTO', 'BICICLETA', 'OTRO'])
+        .forEach((valor) => {
+          const option = document.createElement('option');
+          option.value = valor;
+          option.textContent = valor.replace('_', ' ');
+          campoTipoActivoInput.appendChild(option);
+        });
+
+      document.getElementById('campoTipoActivoLabel').textContent = esEquipo ? 'Tipo de equipo' : 'Tipo de vehículo';
+      document.getElementById('campoReferenciaNuevoLabel').textContent = esEquipo ? 'Serial' : 'Placa';
+      campoReferenciaNuevoInput.placeholder = esEquipo ? 'Ejemplo: SN-123456' : 'Ejemplo: ABC123';
+      campoReferenciaNuevoInput.value = '';
+      campoMarcaActivoInput.value = '';
+      campoModeloActivoInput.value = '';
+      campoColorActivoInput.value = '';
+      campoObservacionesActivoInput.value = '';
+      registroActivoHelper.textContent = 'Al guardar, se registrará el activo y también el ingreso de la persona.';
+      registroActivoHelper.classList.remove('error', 'success');
+    }
+
+    function mostrarFormularioActivo() {
+      poblarFormularioActivo(flujoActual.tipoIngreso);
+      registroActivoBox.classList.add('activo');
+    }
+
+    function ocultarFormularioActivo() {
+      registroActivoBox.classList.remove('activo');
+      registroActivoHelper.classList.remove('error', 'success');
+      registroActivoHelper.textContent = 'Al guardar, se registrará el activo y también el ingreso de la persona.';
+    }
+
+    function construirMensajeExito(data) {
+      if (data.tipoIngreso === 'PEATONAL') {
+        return `${data.nombreVisitante} ingreso de forma peatonal y el registro se finalizo automaticamente.`;
+      }
+      if (data.tipoIngreso === 'CON_EQUIPO') {
+        return `${data.nombreVisitante} ingreso con equipo y el registro quedo activo hasta confirmar la salida.`;
+      }
+      return `${data.nombreVisitante} ingreso con vehiculo y el registro quedo activo hasta confirmar la salida.`;
+    }
+
+    async function registrarIngreso(tipoIngreso, referenciaActivo) {
+      const body = new URLSearchParams();
+      body.set('qrToken', flujoActual.qrToken);
+      body.set('tipoIngreso', tipoIngreso);
+      body.set('motivoVisita', motivoVisitaInput.value.trim());
+      body.set('observaciones', observacionesInput.value.trim());
+      if (referenciaActivo) {
+        body.set('referenciaActivo', referenciaActivo);
+      }
+
+      const response = await fetch('/ingresos/qr/registrar-json', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: body.toString()
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'No fue posible registrar el ingreso.');
+      }
+
+      mensajeExito.textContent = construirMensajeExito(data);
+      mostrarPaso(pasoExito);
+    }
+
+    async function registrarActivoEIngreso() {
+      const esEquipo = flujoActual.tipoIngreso === 'CON_EQUIPO';
+      const tipoActivo = campoTipoActivoInput.value.trim();
+      const referenciaNueva = campoReferenciaNuevoInput.value.trim();
+
+      if (!tipoActivo || !referenciaNueva) {
+        registroActivoHelper.textContent = esEquipo
+          ? 'Debes seleccionar el tipo de equipo y escribir el serial.'
+          : 'Debes seleccionar el tipo de vehículo y escribir la placa.';
+        registroActivoHelper.classList.add('error');
+        registroActivoHelper.classList.remove('success');
+        return;
+      }
+
+      const body = new URLSearchParams();
+      body.set('identificadorVisitante', flujoActual.identificador);
+      body.set('qrToken', flujoActual.qrToken);
+      body.set(esEquipo ? 'tipoEquipo' : 'tipoVehiculo', tipoActivo);
+      body.set(esEquipo ? 'serial' : 'placa', referenciaNueva);
+      body.set('marca', campoMarcaActivoInput.value.trim());
+      body.set('modelo', campoModeloActivoInput.value.trim());
+      body.set('color', campoColorActivoInput.value.trim());
+      body.set(esEquipo ? 'observacionesEquipo' : 'observacionesVehiculo', campoObservacionesActivoInput.value.trim());
+      body.set('motivoVisita', motivoVisitaInput.value.trim());
+      body.set('observacionesIngreso', observacionesInput.value.trim());
+
+      const url = esEquipo
+        ? '/ingresos/qr/equipo-y-registrar-json'
+        : '/ingresos/qr/vehiculo-y-registrar-json';
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: body.toString()
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'No fue posible registrar el activo y el ingreso.');
+      }
+
+      mensajeExito.textContent = construirMensajeExito(data);
+      mostrarPaso(pasoExito);
+    }
+
+    async function cargarContexto(tipoIngreso) {
+      const params = new URLSearchParams({
+        qrToken: flujoActual.qrToken,
+        tipoIngreso: tipoIngreso
+      });
+
+      const response = await fetch(`/ingresos/qr/contexto?${params.toString()}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'No fue posible cargar la informacion del personal.');
+      }
+
+      flujoActual.tipoIngreso = tipoIngreso;
+      flujoActual.identificador = data.codigoVisitante;
+      flujoActual.nombre = data.nombreVisitante;
+      flujoActual.perfil = data.perfilVisitante;
+      flujoActual.items = Array.isArray(data.items) ? data.items : [];
+
+      visitanteResumenTexto.textContent = `${flujoActual.nombre} (${flujoActual.perfil})`;
+      visitanteResumenTextoReferencia.textContent = `${flujoActual.nombre} (${flujoActual.perfil})`;
+    }
+
+    async function consultarQrToken() {
+      const qrToken = qrTokenInput.value.trim();
+      if (!qrToken) {
+        estadoScanner.textContent = 'Debes escanear o pegar un token QR valido.';
+        estadoScanner.classList.add('error');
+        return;
+      }
+
+      try {
+        flujoActual.qrToken = qrToken;
+        await cargarContexto('PEATONAL');
+        await detenerScanner();
+        estadoScanner.textContent = 'QR detectado correctamente.';
+        estadoScanner.classList.remove('error');
+        mostrarPaso(pasoTipo);
+      } catch (error) {
+        estadoScanner.textContent = error.message;
+        estadoScanner.classList.add('error');
+      }
+    }
+
+    function poblarReferencias(tipoIngreso) {
+      const esEquipo = tipoIngreso === 'CON_EQUIPO';
+      referenciaPasoTitulo.textContent = esEquipo ? 'Selecciona el equipo de ingreso' : 'Selecciona el vehiculo de ingreso';
+      referenciaPasoSubtitulo.textContent = esEquipo
+        ? 'Elige uno de los equipos activos del personal o registra uno nuevo.'
+        : 'Elige uno de los vehiculos activos del personal o registra uno nuevo.';
+      referenciaActivoLabel.textContent = esEquipo ? 'Equipo asociado' : 'Vehiculo asociado';
+      mostrarRegistroActivoBtn.textContent = esEquipo ? 'Registrar otro equipo' : 'Registrar otro vehiculo';
+      ocultarFormularioActivo();
+
+      limpiarOpciones(esEquipo ? 'Selecciona un equipo' : 'Selecciona un vehiculo');
+      flujoActual.items.forEach((item) => {
+        const option = document.createElement('option');
+        option.value = item.valor;
+        option.textContent = item.texto;
+        referenciaActivoInput.appendChild(option);
+      });
+
+      if (!flujoActual.items.length) {
+        referenciaActivoHelper.textContent = esEquipo
+          ? 'No hay equipos activos registrados para esta persona. Puedes crear uno nuevo sin salir de esta pantalla.'
+          : 'No hay vehiculos activos registrados para esta persona. Puedes crear uno nuevo sin salir de esta pantalla.';
+        referenciaActivoHelper.classList.remove('success');
+      } else {
+        referenciaActivoHelper.textContent = esEquipo
+          ? 'Selecciona uno de los equipos activos del personal o registra uno nuevo abajo.'
+          : 'Selecciona uno de los vehiculos activos del personal o registra uno nuevo abajo.';
+        referenciaActivoHelper.classList.add('success');
+      }
+      referenciaActivoHelper.classList.remove('error');
+    }
+
+    async function manejarTipoIngreso(tipoIngreso) {
+      try {
+        await cargarContexto(tipoIngreso);
+        if (tipoIngreso === 'PEATONAL') {
+          await registrarIngreso('PEATONAL', '');
+          return;
+        }
+
+        poblarReferencias(tipoIngreso);
+        mostrarPaso(pasoReferencia);
+      } catch (error) {
+        estadoScanner.textContent = error.message;
+        estadoScanner.classList.add('error');
+        mostrarPaso(pasoScanner);
+      }
+    }
+
+    async function inicializarScanner() {
+      if (!window.Html5Qrcode) {
+        estadoScanner.textContent = 'El lector QR no pudo cargarse. Puedes pegar el token manualmente.';
+        return;
+      }
+
+      if (scannerActivo) {
+        return;
+      }
+
+      if (!html5QrCode) {
+        html5QrCode = new Html5Qrcode('reader');
+      }
+
+      try {
+        const devices = await Html5Qrcode.getCameras();
+        if (!devices || !devices.length) {
+          estadoScanner.textContent = 'No se encontro una camara disponible. Usa el token manual.';
+          return;
+        }
+
+        estadoScanner.textContent = 'Escanea el codigo QR del personal.';
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 230, height: 230 } },
+          async (decodedText) => {
+            qrTokenInput.value = decodedText.trim();
+            await consultarQrToken();
+          },
+          () => {}
+        );
+        scannerActivo = true;
+      } catch (error) {
+        estadoScanner.textContent = 'No fue posible iniciar la camara. Usa el token manual.';
+      }
+    }
+
+    consultarQrBtn.addEventListener('click', consultarQrToken);
+    qrTokenInput.addEventListener('change', consultarQrToken);
+    qrTokenInput.addEventListener('blur', consultarQrToken);
+
+    tipoIngresoBtns.forEach((btn) => {
+      btn.addEventListener('click', function () {
+        manejarTipoIngreso(btn.getAttribute('data-tipo'));
+      });
+    });
+
+    registrarActivoBtn.addEventListener('click', async function () {
+      const referenciaSeleccionada = referenciaActivoInput.value;
+      if (!referenciaSeleccionada) {
+        referenciaActivoHelper.textContent = 'Debes seleccionar una referencia antes de continuar.';
+        referenciaActivoHelper.classList.add('error');
+        referenciaActivoHelper.classList.remove('success');
+        return;
+      }
+
+      try {
+        await registrarIngreso(flujoActual.tipoIngreso, referenciaSeleccionada);
+      } catch (error) {
+        referenciaActivoHelper.textContent = error.message;
+        referenciaActivoHelper.classList.add('error');
+        referenciaActivoHelper.classList.remove('success');
+      }
+    });
+
+    mostrarRegistroActivoBtn.addEventListener('click', function () {
+      mostrarFormularioActivo();
+    });
+
+    ocultarRegistroActivoBtn.addEventListener('click', function () {
+      ocultarFormularioActivo();
+    });
+
+    guardarActivoEIngresoBtn.addEventListener('click', async function () {
+      try {
+        await registrarActivoEIngreso();
+      } catch (error) {
+        registroActivoHelper.textContent = error.message;
+        registroActivoHelper.classList.add('error');
+        registroActivoHelper.classList.remove('success');
+      }
+    });
+
+    volverAScannerBtn.addEventListener('click', async function () {
+      reiniciarEstadoFlujo();
+      estadoScanner.textContent = 'Escanea el codigo QR del personal.';
+      estadoScanner.classList.remove('error');
+      await inicializarScanner();
+    });
+
+    volverATiposBtn.addEventListener('click', function () {
+      mostrarPaso(pasoTipo);
+    });
+
+    nuevoIngresoBtn.addEventListener('click', async function () {
+      reiniciarEstadoFlujo();
+      estadoScanner.textContent = 'Escanea el codigo QR del personal.';
+      estadoScanner.classList.remove('error');
+      await inicializarScanner();
+    });
+
+    reiniciarEstadoFlujo();
+    window.addEventListener('load', inicializarScanner);
+  })();
+</script>
+</body>
+</html>

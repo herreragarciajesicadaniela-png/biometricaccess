@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Biometric Access - Contacto</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <div class="logo-nombre">
+        <img th:src="@{/img/logo.png}" alt="Logo">
+        <h1 style="margin: 0;">Biometric Access</h1>
+      </div>
+      <nav class="nav-derecha">
+        <a th:href="@{/index}">Inicio</a>
+        <a th:href="@{/servicios}">Servicios</a>
+        <a th:href="@{/quienes}">Quiénes Somos</a>
+        <a th:href="@{/contacto}">Contacto</a>
+        <a th:href="@{/login}">Login</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="container">
+      <h2>Contáctanos</h2>
+      <div class="contacto-wrapper">
+        <div class="contacto-texto">
+          <p>Si tienes preguntas, sugerencias o deseas conocer más sobre Biometric Access, puedes escribirnos a:</p>
+          <ul>
+            <li>Correo: <strong>contacto@biometricaccess.com</strong></li>
+            <li>Teléfono: <strong>+57 300 123 4567</strong></li>
+            <li>Dirección: <strong>Carrera 13 # 65 - 10, Centro de Servicios Financieros</strong></li>
+          </ul>
+        </div>
+        <img th:src="@{/img/contacto.png}" alt="Contacto">
+      </div>
+  </main>
+  <footer>
+    <p>&copy; 2025 Biometric Access. Todos los derechos reservados.</p>
+  </footer>
+</body>
+</html>
+
+

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Equipos - Biometric Access</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <style>
+    .equipos-stack {
+      display: grid;
+      gap: 1.5rem;
+    }
+    .equipos-panel {
+      background: #f9f9f9;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #d8e1ec;
+      min-width: 0;
+    }
+    .equipos-form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem 1.25rem;
+      align-items: start;
+    }
+    .equipos-form-grid .campo-completo {
+      grid-column: 1 / -1;
+    }
+    .equipos-panel input,
+    .equipos-panel select,
+    .equipos-panel textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .equipos-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .equipos-busqueda {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .equipos-busqueda input {
+      min-width: 320px;
+      max-width: 100%;
+    }
+    .equipos-tabla-wrap {
+      overflow-x: auto;
+      width: 100%;
+      max-width: 100%;
+      border: 1px solid #e6e6e6;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .equipos-tabla {
+      width: 100%;
+      min-width: 800px;
+      border-collapse: collapse;
+    }
+    .equipos-tabla thead tr {
+      background: #f5f7fb;
+    }
+    .info-box {
+      padding: 0.8rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #d8e1ec;
+      background: #eef4fb;
+      color: #1b3555;
+      font-weight: 600;
+      word-break: break-word;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .badge-activo {
+      background: #eaf7ee;
+      color: #1f6b3b;
+    }
+    .badge-inactivo {
+      background: #fdecec;
+      color: #a12d2f;
+    }
+    .acciones-formulario {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    @media (max-width: 1100px) {
+      .equipos-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 768px) {
+      .equipos-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .equipos-busqueda input {
+        min-width: 100%;
+      }
+      .equipos-tabla {
+        min-width: 720px;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-container">
+    <div class="logo-nombre">
+      <img th:src="@{/img/logo.png}" alt="Logo">
+      <h1 style="margin: 0;">Biometric Access</h1>
+    </div>
+    <div class="perfil-dropdown">
+      <button class="perfil-btn">
+        <span th:text="${nombreUsuario}">Nombre Usuario</span>
+      </button>
+      <div class="perfil-menu">
+        <a th:href="@{/dashboard}">Panel</a>
+        <a th:href="@{/perfil}">Perfil</a>
+        <a th:href="@{/logout}">Cerrar sesion</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard-wrapper">
+  <div th:replace="~{fragments/menu :: sidebar}"></div>
+  <section class="container dashboard-contenido">
+    <h2>Gestion de equipos</h2>
+    <p>Desde esta vista puedes registrar, consultar y actualizar equipos asociados a personal. Solo Administrador y Coordinador pueden inhabilitarlos.</p>
+
+    <div th:if="${ok == 'registrado'}" style="padding:.85rem 1rem; border-radius:8px; background:#eaf7ee; color:#1f6b3b; margin-bottom:1rem;">
+      Equipo registrado correctamente.
+    </div>
+    <div th:if="${ok == 'actualizado'}" style="padding:.85rem 1rem; border-radius:8px; background:#eaf7ee; color:#1f6b3b; margin-bottom:1rem;">
+      Equipo actualizado correctamente.
+    </div>
+    <div th:if="${ok == 'inactivado'}" style="padding:.85rem 1rem; border-radius:8px; background:#fff4e5; color:#9a5d00; margin-bottom:1rem;">
+      Equipo inhabilitado correctamente.
+    </div>
+    <div th:if="${error}" style="padding:.85rem 1rem; border-radius:8px; background:#fdecec; color:#a12d2f; margin-bottom:1rem;" th:text="${error}"></div>
+
+    <div class="equipos-stack">
+      <section class="equipos-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem; flex-wrap:wrap;">
+          <h3 style="margin:0;" th:text="${modoFormulario == 'edicion'} ? 'Actualizar equipo' : 'Registrar equipo'">Formulario</h3>
+          <a th:if="${modoFormulario == 'edicion'}" th:href="@{/equipos}">Nuevo registro</a>
+        </div>
+
+        <form th:action="${modoFormulario == 'edicion'} ? @{/equipos/{id}/editar(id=${equipoEdicion.id})} : @{/equipos/registrar}" method="post" class="equipos-form-grid">
+          <div>
+            <label>Codigo o documento del personal</label>
+            <input type="text" name="identificadorVisitante" th:value="${identificadorVisitante}" required>
+          </div>
+
+          <div>
+            <label>Tipo de equipo</label>
+            <select name="tipoEquipo" required>
+              <option th:each="tipoItem : ${tiposEquipoDisponibles}" th:value="${tipoItem}" th:text="${tipoItem}" th:selected="${tipoItem == tipoEquipo}"></option>
+            </select>
+          </div>
+
+          <div>
+            <label>Serial</label>
+            <input type="text" name="serial" th:value="${serial}" required>
+          </div>
+
+          <div>
+            <label>Marca</label>
+            <input type="text" name="marca" th:value="${marca}">
+          </div>
+
+          <div>
+            <label>Modelo</label>
+            <input type="text" name="modelo" th:value="${modelo}">
+          </div>
+
+          <div>
+            <label>Color</label>
+            <input type="text" name="color" th:value="${color}">
+          </div>
+
+          <div th:if="${modoFormulario == 'edicion'}">
+            <label>Estado</label>
+            <select name="estado" th:if="${puedeInhabilitar}">
+              <option value="ACTIVO" th:selected="${estado == 'ACTIVO'}">ACTIVO</option>
+              <option value="INACTIVO" th:selected="${estado == 'INACTIVO'}">INACTIVO</option>
+            </select>
+            <div th:unless="${puedeInhabilitar}" class="info-box" th:text="${estado}">ACTIVO</div>
+            <input th:unless="${puedeInhabilitar}" type="hidden" name="estado" th:value="${estado}">
+          </div>
+
+          <div class="campo-completo">
+            <label>Personal asociado</label>
+            <div class="info-box" th:text="${visitanteNombre != null ? visitanteNombre : 'Se asociara al guardar usando el codigo o documento ingresado'}">Personal</div>
+          </div>
+
+          <div class="campo-completo">
+            <label>Observaciones</label>
+            <textarea name="observaciones" rows="3" th:text="${observaciones}"></textarea>
+          </div>
+
+          <div class="campo-completo acciones-formulario">
+            <button type="submit" th:text="${modoFormulario == 'edicion'} ? 'Guardar cambios' : 'Registrar equipo'"></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="equipos-panel">
+        <div class="equipos-toolbar">
+          <h3 style="margin:0;">Listado de equipos</h3>
+          <form class="equipos-busqueda" method="get" th:action="@{/equipos}">
+            <input type="text" name="filtro" th:value="${filtro}" placeholder="Buscar por serial, tipo, personal o documento">
+            <button type="submit">Buscar</button>
+            <a th:href="@{/equipos}">Limpiar</a>
+          </form>
+        </div>
+
+        <div class="equipos-tabla-wrap">
+          <table class="equipos-tabla tabla-compacta">
+            <thead>
+            <tr>
+              <th>Serial</th>
+              <th>Tipo</th>
+              <th>Marca</th>
+              <th>Modelo</th>
+              <th>Color</th>
+              <th>Personal</th>
+              <th>Documento</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(registros)}">
+              <td colspan="9" style="padding:14px; text-align:center; opacity:.75;">No hay equipos para mostrar.</td>
+            </tr>
+            <tr th:each="equipo, i : ${registros}" th:style="${i.index % 2 == 0} ? 'background:#ffffff;' : 'background:#fbfcff;'">
+              <td th:text="${equipo.serial}"></td>
+              <td th:text="${equipo.tipoEquipo}"></td>
+              <td th:text="${equipo.marca != null ? equipo.marca : '-'}"></td>
+              <td th:text="${equipo.modelo != null ? equipo.modelo : '-'}"></td>
+              <td th:text="${equipo.color != null ? equipo.color : '-'}"></td>
+              <td th:text="${equipo.visitante.nombres + ' ' + equipo.visitante.apellidos}"></td>
+              <td th:text="${equipo.visitante.numeroDocumento}"></td>
+              <td>
+                <span class="badge"
+                      th:classappend="${equipo.estado == 'ACTIVO'} ? ' badge-activo' : ' badge-inactivo'"
+                      th:text="${equipo.estado}">ACTIVO</span>
+              </td>
+              <td>
+                <details class="acciones-menu">
+                  <summary class="acciones-menu-btn">Acciones</summary>
+                  <div class="acciones-menu-panel">
+                    <a class="accion-link accion-actualizar" th:href="@{/equipos(modo='editar', id=${equipo.id})}">Actualizar</a>
+                    <form th:if="${puedeInhabilitar}" th:action="@{/equipos/{id}/inactivar(id=${equipo.id})}" method="post" style="margin:0;">
+                      <button class="accion-btn accion-inhabilitar" type="submit" th:disabled="${equipo.estado == 'INACTIVO'}">Inhabilitar</button>
+                    </form>
+                  </div>
+                </details>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Biometric Access. Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>
+
+
+

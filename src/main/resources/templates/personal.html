@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Personal - Biometric Access</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <style>
+    .visitantes-stack {
+      display: grid;
+      gap: 1.5rem;
+    }
+    .visitantes-panel {
+      background: #f9f9f9;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #d8e1ec;
+      min-width: 0;
+    }
+    .visitantes-form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem 1.25rem;
+      align-items: start;
+    }
+    .visitantes-form-grid .campo-completo {
+      grid-column: 1 / -1;
+    }
+    .visitantes-panel input,
+    .visitantes-panel select {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .visitantes-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .visitantes-busqueda {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .visitantes-busqueda input {
+      min-width: 320px;
+      max-width: 100%;
+    }
+    .visitantes-tabla-wrap {
+      overflow-x: auto;
+      width: 100%;
+      max-width: 100%;
+      border: 1px solid #e6e6e6;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .visitantes-tabla {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+    .visitantes-tabla th,
+    .visitantes-tabla td {
+      text-align: left;
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+    .visitantes-tabla thead tr {
+      background: #f5f7fb;
+    }
+    .info-box {
+      padding: 0.8rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #d8e1ec;
+      background: #eef4fb;
+      color: #1b3555;
+      font-weight: 600;
+      word-break: break-word;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .badge-activo {
+      background: #eaf7ee;
+      color: #1f6b3b;
+    }
+    .badge-inactivo {
+      background: #fdecec;
+      color: #a12d2f;
+    }
+    .acciones-formulario {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    .campo-visitante-externo.oculto {
+      display: none;
+    }
+    .qr-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 27, 46, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+    .qr-modal.activo {
+      display: flex;
+    }
+    .qr-modal-card {
+      width: min(460px, 100%);
+      background: #fff;
+      border-radius: 18px;
+      padding: 1.5rem;
+      box-shadow: 0 24px 48px rgba(13, 32, 67, 0.2);
+    }
+    .qr-visual {
+      display: flex;
+      justify-content: center;
+      margin: 1rem 0;
+      min-height: 220px;
+      align-items: center;
+      border: 1px dashed #c8d7e8;
+      border-radius: 16px;
+      background: #f9fbfe;
+    }
+    @media (max-width: 1100px) {
+      .visitantes-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 768px) {
+      .visitantes-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .visitantes-busqueda input {
+        min-width: 100%;
+      }
+      .visitantes-tabla {
+        min-width: 700px;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-container">
+    <div class="logo-nombre">
+      <img th:src="@{/img/logo.png}" alt="Logo">
+      <h1 style="margin: 0;">Biometric Access</h1>
+    </div>
+    <div class="perfil-dropdown">
+      <button class="perfil-btn">
+        <span th:text="${nombreUsuario}">Nombre Usuario</span>
+      </button>
+      <div class="perfil-menu">
+        <a th:href="@{/dashboard}">Panel</a>
+        <a th:href="@{/perfil}">Perfil</a>
+        <a th:href="@{/logout}">Cerrar sesion</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard-wrapper">
+  <div th:replace="~{fragments/menu :: sidebar}"></div>
+  <section class="container dashboard-contenido">
+    <h2>Gestion de personal</h2>
+    <p>Desde esta vista puedes registrar, consultar y actualizar personal. Solo Administrador y Coordinador pueden inhabilitarlo.</p>
+
+    <div th:if="${ok == 'registrado' and error == null}" class="estado-ok">
+      Personal registrado correctamente. El c&oacute;digo QR fue enviado al correo registrado.
+    </div>
+    <div th:if="${ok == 'registrado' and error != null}" class="estado-warn">
+      Personal registrado correctamente. Revisa el mensaje inferior para validar el env&iacute;o del c&oacute;digo QR.
+    </div>
+    <div th:if="${ok == 'actualizado'}" class="estado-ok">
+      Personal actualizado correctamente.
+    </div>
+    <div th:if="${ok == 'inactivado'}" class="estado-warn">
+      Personal inhabilitado correctamente.
+    </div>
+    <div th:if="${error}" class="estado-error" th:text="${error}"></div>
+
+    <div class="visitantes-stack">
+      <section class="visitantes-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem; flex-wrap:wrap;">
+          <h3 style="margin:0;" th:text="${modoFormulario == 'edicion'} ? 'Actualizar personal' : 'Registrar personal'">Formulario</h3>
+          <a th:if="${modoFormulario == 'edicion'}" th:href="@{/personal}">Nuevo registro</a>
+        </div>
+
+        <form th:action="${modoFormulario == 'edicion'} ? @{/personal/{id}/editar(id=${visitanteEdicion.id})} : @{/personal/registrar}" method="post" class="visitantes-form-grid">
+          <div>
+            <label>Tipo de documento</label>
+            <select name="tipoDocumento" required>
+              <option value="CC" th:selected="${tipoDocumento == 'CC'}">CC</option>
+              <option value="CE" th:selected="${tipoDocumento == 'CE'}">CE</option>
+              <option value="TI" th:selected="${tipoDocumento == 'TI'}">TI</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Numero de documento</label>
+            <input type="text" name="numeroDocumento" th:value="${numeroDocumento}" required>
+          </div>
+
+          <div>
+            <label>Perfil</label>
+            <select id="perfilVisitante" name="perfil" required>
+              <option th:each="perfilItem : ${perfilesDisponibles}" th:value="${perfilItem}" th:text="${perfilItem}" th:selected="${perfilItem == perfil}"></option>
+            </select>
+          </div>
+
+          <div>
+            <label>Nombres</label>
+            <input type="text" name="nombres" th:value="${nombres}" required>
+          </div>
+
+          <div>
+            <label>Apellidos</label>
+            <input type="text" name="apellidos" th:value="${apellidos}" required>
+          </div>
+
+          <div>
+            <label>Telefono</label>
+            <input type="text" name="telefono" th:value="${telefono}">
+          </div>
+
+          <div id="campoEmpresaDependencia" class="campo-visitante-externo">
+            <label>Empresa o entidad</label>
+            <input id="empresaDependenciaInput" type="text" name="empresaDependencia" th:value="${empresaDependencia}">
+          </div>
+
+          <div>
+            <label>Correo</label>
+            <input type="email" name="email" th:value="${email}">
+          </div>
+
+          <div th:if="${modoFormulario == 'edicion'}">
+            <label>Estado</label>
+            <select name="estado" th:if="${puedeCambiarEstado}">
+              <option value="ACTIVO" th:selected="${estado == 'ACTIVO'}">ACTIVO</option>
+              <option value="INACTIVO" th:selected="${estado == 'INACTIVO'}">INACTIVO</option>
+            </select>
+            <div th:unless="${puedeCambiarEstado}" class="info-box" th:text="${estado}">ACTIVO</div>
+            <input th:unless="${puedeCambiarEstado}" type="hidden" name="estado" th:value="${estado}">
+          </div>
+
+          <div class="campo-completo acciones-formulario">
+            <button type="submit" th:text="${modoFormulario == 'edicion'} ? 'Guardar cambios' : 'Registrar personal'"></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="visitantes-panel">
+        <div class="visitantes-toolbar">
+          <h3 style="margin:0;">Listado de personal</h3>
+          <form class="visitantes-busqueda" method="get" th:action="@{/personal}">
+            <input type="text" name="filtro" th:value="${filtro}" placeholder="Buscar por codigo, documento, nombre o correo">
+            <button type="submit">Buscar</button>
+            <a th:href="@{/personal}">Limpiar</a>
+          </form>
+        </div>
+
+        <div class="visitantes-tabla-wrap">
+          <table class="visitantes-tabla tabla-compacta">
+            <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Nombre</th>
+              <th>Perfil</th>
+              <th>Telefono</th>
+              <th>Empresa/Entidad</th>
+              <th>Correo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(registros)}">
+              <td colspan="8" style="padding:14px; text-align:center; opacity:.75;">No hay personal para mostrar.</td>
+            </tr>
+            <tr th:each="visitante, i : ${registros}" th:style="${i.index % 2 == 0} ? 'background:#ffffff;' : 'background:#fbfcff;'">
+              <td th:text="${visitante.numeroDocumento}"></td>
+              <td th:text="${visitante.nombres + ' ' + visitante.apellidos}"></td>
+              <td th:text="${visitante.perfil}"></td>
+              <td th:text="${visitante.telefono != null ? visitante.telefono : '-'}"></td>
+              <td th:text="${visitante.empresaDependencia != null ? visitante.empresaDependencia : '-'}"></td>
+              <td th:text="${visitante.email != null ? visitante.email : '-'}"></td>
+              <td>
+                <span class="badge"
+                      th:classappend="${visitante.estado == 'ACTIVO'} ? ' badge-activo' : ' badge-inactivo'"
+                      th:text="${visitante.estado}">ACTIVO</span>
+              </td>
+              <td>
+                <details class="acciones-menu">
+                  <summary class="acciones-menu-btn">Acciones</summary>
+                  <div class="acciones-menu-panel">
+                    <button type="button"
+                            class="accion-btn accion-ver ver-qr-btn"
+                            th:attr="data-qr-token=${visitante.qrToken},data-nombre=${visitante.nombres + ' ' + visitante.apellidos},data-codigo=${visitante.codigoVisitante}">
+                      Ver QR
+                    </button>
+                    <a class="accion-link accion-actualizar" th:href="@{/personal(modo='editar', id=${visitante.id})}">Actualizar</a>
+                    <form th:if="${puedeInhabilitar}" th:action="@{/personal/{id}/inactivar(id=${visitante.id})}" method="post" style="margin:0;">
+                      <button class="accion-btn accion-inhabilitar" type="submit" th:disabled="${visitante.estado == 'INACTIVO'}">Inhabilitar</button>
+                    </form>
+                  </div>
+                </details>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Biometric Access. Todos los derechos reservados.</p>
+</footer>
+
+<div class="qr-modal" id="qrModal">
+  <div class="qr-modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem;">
+      <h3 style="margin:0;">Codigo QR del personal</h3>
+      <button type="button" id="cerrarQrModalBtn">Cerrar</button>
+    </div>
+    <p id="qrModalNombre" class="helper-text" style="margin-top:0.75rem;">Personal</p>
+    <div class="qr-visual" id="qrVisual"></div>
+    <div class="info-box" id="qrModalToken">Token QR</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  (function () {
+    const perfilSelect = document.getElementById('perfilVisitante');
+    const campoEmpresa = document.getElementById('campoEmpresaDependencia');
+    const inputEmpresa = document.getElementById('empresaDependenciaInput');
+
+    if (!perfilSelect || !campoEmpresa || !inputEmpresa) {
+      return;
+    }
+
+    function actualizarCampoEmpresa() {
+      const esVisitanteExterno = perfilSelect.value === 'VISITANTE';
+      campoEmpresa.classList.toggle('oculto', !esVisitanteExterno);
+
+      if (!esVisitanteExterno) {
+        inputEmpresa.value = '';
+      }
+    }
+
+    perfilSelect.addEventListener('change', actualizarCampoEmpresa);
+    actualizarCampoEmpresa();
+  })();
+</script>
+<script>
+  (function () {
+    const modal = document.getElementById('qrModal');
+    const cerrarBtn = document.getElementById('cerrarQrModalBtn');
+    const qrVisual = document.getElementById('qrVisual');
+    const qrModalNombre = document.getElementById('qrModalNombre');
+    const qrModalToken = document.getElementById('qrModalToken');
+    const botones = document.querySelectorAll('.ver-qr-btn');
+
+    if (!modal || !cerrarBtn || !qrVisual || !qrModalNombre || !qrModalToken || !botones.length) {
+      return;
+    }
+
+    function abrirModal(token, nombre, codigo) {
+      qrVisual.innerHTML = '';
+      qrModalNombre.textContent = `${codigo} - ${nombre}`;
+      qrModalToken.textContent = token || 'No hay token QR disponible.';
+
+      if (token && window.QRCode) {
+        new QRCode(qrVisual, {
+          text: token,
+          width: 210,
+          height: 210
+        });
+      } else {
+        qrVisual.textContent = 'No fue posible generar la visual del QR.';
+      }
+
+      modal.classList.add('activo');
+    }
+
+    function cerrarModal() {
+      modal.classList.remove('activo');
+    }
+
+    botones.forEach((boton) => {
+      boton.addEventListener('click', function () {
+        abrirModal(
+          boton.getAttribute('data-qr-token'),
+          boton.getAttribute('data-nombre'),
+          boton.getAttribute('data-codigo')
+        );
+      });
+    });
+
+    cerrarBtn.addEventListener('click', cerrarModal);
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) {
+        cerrarModal();
+      }
+    });
+  })();
+</script>
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Biometric Access - Inicio</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}" />
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <div class="logo-nombre">
+        <img th:src="@{/img/logo.png}" alt="Logo" />
+        <h1 style="margin: 0;">Biometric Access</h1>
+      </div>
+      <nav class="nav-derecha">
+        <a th:href="@{/index}">Inicio</a>
+        <a th:href="@{/servicios}">Servicios</a>
+        <a th:href="@{/quienes}">Quiénes Somos</a>
+        <a th:href="@{/contacto}">Contacto</a>
+        <a th:href="@{/login}">Login</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="container">
+      <h2>Bienvenido a Biometric Access</h2>
+      <p>
+        Soluciones modernas para el control seguro de acceso. Explora nuestras
+        secciones para más información.
+      </p>
+      <p>Biometric Access es una solución tecnológica desarrollada para agilizar y optimizar el ingreso de aprendices, instructores y personal administrativo al Centro de Servicios Financieros del SENA en Bogotá.</p>
+      <p>Nuestro sistema está diseñado para garantizar seguridad, fluidez y control eficiente en los puntos de acceso, integrando tecnologías como códigos QR, validación NFC y registro digital de dispositivos personales y vehículos.</p>
+      <p>¡Entrar nunca fue tan rápido, seguro y automatizado!</p>
+      <img th:src="@{/img/inicio.png}" alt="Inicio" style="width:50%; max-height:500px; object-fit:cover; border-radius:10px; display: block; margin: 0 auto;">
+    </div>
+  </main>
+  <footer>
+    <p>&copy; 2025 Biometric Access. Todos los derechos reservados.</p>
+  </footer>
+</body>
+</html>
+
+
+

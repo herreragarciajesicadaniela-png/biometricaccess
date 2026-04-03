@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Primer acceso - Biometric Access</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <style>
+    .primer-acceso-shell {
+      min-height: calc(100vh - 160px);
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+    .primer-acceso-card {
+      width: min(560px, 100%);
+      background: #f9fbff;
+      border: 1px solid #d8e1ec;
+      border-radius: 18px;
+      padding: 2rem;
+      box-shadow: 0 18px 40px rgba(13, 32, 67, 0.08);
+    }
+    .primer-acceso-card form {
+      display: grid;
+      gap: 1rem;
+    }
+    .primer-acceso-card input {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .primer-acceso-hint {
+      color: #5f6b7a;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-container">
+    <div class="logo-nombre">
+      <img th:src="@{/img/logo.png}" alt="Logo">
+      <h1 style="margin: 0;">Biometric Access</h1>
+    </div>
+  </div>
+</header>
+
+<main class="container primer-acceso-shell">
+  <section class="primer-acceso-card">
+    <h2>Primer acceso</h2>
+    <p>Por seguridad, debes cambiar la clave temporal antes de continuar usando el sistema.</p>
+
+    <div class="estado-warn">
+      Usuario actual: <strong th:text="${usuario.username}">nombre.apellido</strong>
+    </div>
+    <div th:if="${error}" class="estado-error" th:text="${error}"></div>
+    <div th:if="${ok}" class="estado-ok" th:text="${ok}"></div>
+
+    <form th:action="@{/primer-acceso}" method="post">
+      <div>
+        <label>Nueva contrase&ntilde;a</label>
+        <input type="password" name="nuevaPassword" minlength="6" required>
+      </div>
+
+      <div>
+        <label>Confirmar nueva contrase&ntilde;a</label>
+        <input type="password" name="confirmarPassword" minlength="6" required>
+      </div>
+
+      <button type="submit">Guardar nueva contrase&ntilde;a</button>
+    </form>
+
+    <p class="primer-acceso-hint">La nueva clave debe tener al menos 6 caracteres y reemplazar&aacute; la clave temporal enviada por correo.</p>
+  </section>
+</main>
+
+<footer>
+  <p style="text-align: center;">&copy; 2026 Biometric Access. Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>

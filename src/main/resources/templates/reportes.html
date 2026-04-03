@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reportes - Biometric Access</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <style>
+    .reportes-stack {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .reportes-panel {
+      background: #f9f9f9;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #d8e1ec;
+    }
+
+    .reportes-form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem 1.25rem;
+      align-items: end;
+    }
+
+    .reportes-form-grid .campo-completo {
+      grid-column: 1 / -1;
+    }
+
+    .reportes-panel input,
+    .reportes-panel select {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 0;
+    }
+
+    .reportes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .info-card {
+      border: 1px solid #d8e1ec;
+      border-radius: 12px;
+      padding: 1.25rem;
+      background: #fff;
+    }
+
+    .acciones-formulario {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 0.25rem;
+    }
+
+    .helper-text {
+      margin: 0.35rem 0 0;
+      color: #55708f;
+      font-size: 0.92rem;
+    }
+
+    .mini-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem 1rem;
+      align-items: end;
+      margin-top: 0.9rem;
+    }
+
+    .mini-form-grid .campo-completo {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 1100px) {
+      .reportes-form-grid,
+      .reportes-grid,
+      .mini-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-container">
+    <div class="logo-nombre">
+      <img th:src="@{/img/logo.png}" alt="Logo">
+      <h1 style="margin: 0;">Biometric Access</h1>
+    </div>
+    <div class="perfil-dropdown">
+      <button class="perfil-btn">
+        <span th:text="${nombreUsuario}">Nombre Usuario</span>
+      </button>
+      <div class="perfil-menu">
+        <a th:href="@{/dashboard}">Panel</a>
+        <a th:href="@{/perfil}">Perfil</a>
+        <a th:href="@{/logout}">Cerrar sesión</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard-wrapper">
+  <div th:replace="~{fragments/menu :: sidebar}"></div>
+  <section class="container dashboard-contenido">
+    <h2>Gestión de reportes</h2>
+    <p>Desde esta vista puedes descargar reportes PDF de ingresos y reportes filtrados de los módulos principales del sistema.</p>
+
+    <div class="reportes-stack">
+      <section class="reportes-panel">
+        <h3 style="margin-top: 0;">Reporte PDF de ingresos</h3>
+        <p class="helper-text">Aplica los filtros que necesites y luego genera el PDF.</p>
+
+        <form method="get" th:action="@{/reportes/ingresos.pdf}" class="reportes-form-grid" target="_blank">
+          <div>
+            <label for="fechaDesdeIngresos">Fecha desde</label>
+            <input id="fechaDesdeIngresos" type="date" name="fechaDesde" th:value="${fechaDesde}">
+          </div>
+
+          <div>
+            <label for="fechaHastaIngresos">Fecha hasta</label>
+            <input id="fechaHastaIngresos" type="date" name="fechaHasta" th:value="${fechaHasta}">
+          </div>
+
+          <div>
+            <label for="identificadorVisitante">Personal</label>
+            <input id="identificadorVisitante" type="text" name="identificadorVisitante" th:value="${identificadorVisitante}" placeholder="Código o documento">
+          </div>
+
+          <div>
+            <label for="tipoIngreso">Tipo de ingreso</label>
+            <select id="tipoIngreso" name="tipoIngreso">
+              <option value="">Todos</option>
+              <option th:each="tipoItem : ${tiposIngresoDisponibles}"
+                      th:value="${tipoItem}"
+                      th:text="${tipoItem}"
+                      th:selected="${tipoItem == tipoIngreso}"></option>
+            </select>
+          </div>
+
+          <div>
+            <label for="estadoIngreso">Estado</label>
+            <select id="estadoIngreso" name="estadoIngreso">
+              <option value="">Todos</option>
+              <option th:each="estadoItem : ${estadosIngresoDisponibles}"
+                      th:value="${estadoItem}"
+                      th:text="${estadoItem}"
+                      th:selected="${estadoItem == estadoIngreso}"></option>
+            </select>
+          </div>
+
+          <div class="acciones-formulario">
+            <button type="submit">Generar PDF</button>
+            <a th:href="@{/reportes}">Limpiar filtros</a>
+          </div>
+        </form>
+      </section>
+
+      <section class="reportes-panel">
+        <h3 style="margin-top: 0;">Reportes disponibles</h3>
+        <div class="reportes-grid">
+          <article class="info-card">
+            <h4 style="margin-top: 0;">Estadístico general</h4>
+            <p>Resume personal, equipos, vehículos e ingresos agrupados por tipo, estado y perfil.</p>
+            <a th:href="@{/reportes/estadistico-general.pdf}" target="_blank">Descargar PDF</a>
+          </article>
+
+          <article class="info-card">
+            <h4 style="margin-top: 0;">Ingresos filtrados</h4>
+            <p>Genera un PDF detallado de ingresos usando fechas, estado, tipo e identificación de la persona registrada.</p>
+            <a th:href="@{/reportes/ingresos.pdf}" target="_blank">Descargar PDF base</a>
+          </article>
+
+          <article class="info-card">
+            <h4 style="margin-top: 0;">Personal</h4>
+            <p>Genera un PDF con personal filtrado por perfil, estado y fecha de registro.</p>
+            <form method="get" th:action="@{/reportes/personal.pdf}" class="mini-form-grid" target="_blank">
+              <div>
+                <label for="fechaDesdePersonal">Fecha desde</label>
+                <input id="fechaDesdePersonal" type="date" name="fechaDesde" th:value="${fechaDesde}">
+              </div>
+              <div>
+                <label for="fechaHastaPersonal">Fecha hasta</label>
+                <input id="fechaHastaPersonal" type="date" name="fechaHasta" th:value="${fechaHasta}">
+              </div>
+              <div>
+                <label for="perfilVisitante">Perfil</label>
+                <select id="perfilVisitante" name="perfilVisitante">
+                  <option value="">Todos</option>
+                  <option th:each="perfilItem : ${perfilesVisitanteDisponibles}"
+                          th:value="${perfilItem}"
+                          th:text="${perfilItem}"
+                          th:selected="${perfilItem == perfilVisitante}"></option>
+                </select>
+              </div>
+              <div>
+                <label for="estadoVisitante">Estado</label>
+                <select id="estadoVisitante" name="estadoVisitante">
+                  <option value="">Todos</option>
+                  <option th:each="estadoItem : ${estadosBasicosDisponibles}"
+                          th:value="${estadoItem}"
+                          th:text="${estadoItem}"
+                          th:selected="${estadoItem == estadoVisitante}"></option>
+                </select>
+              </div>
+              <div class="campo-completo acciones-formulario">
+                <button type="submit">Generar PDF</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="info-card">
+            <h4 style="margin-top: 0;">Equipos</h4>
+            <p>Genera un PDF de equipos por tipo, estado o personal asociado.</p>
+            <form method="get" th:action="@{/reportes/equipos.pdf}" class="mini-form-grid" target="_blank">
+              <div>
+                <label for="tipoEquipo">Tipo de equipo</label>
+                <select id="tipoEquipo" name="tipoEquipo">
+                  <option value="">Todos</option>
+                  <option th:each="tipoItem : ${tiposEquipoDisponibles}"
+                          th:value="${tipoItem}"
+                          th:text="${tipoItem}"
+                          th:selected="${tipoItem == tipoEquipo}"></option>
+                </select>
+              </div>
+              <div>
+                <label for="estadoEquipo">Estado</label>
+                <select id="estadoEquipo" name="estadoEquipo">
+                  <option value="">Todos</option>
+                  <option th:each="estadoItem : ${estadosBasicosDisponibles}"
+                          th:value="${estadoItem}"
+                          th:text="${estadoItem}"
+                          th:selected="${estadoItem == estadoEquipo}"></option>
+                </select>
+              </div>
+              <div class="campo-completo">
+                <label for="visitanteEquipo">Personal</label>
+                <input id="visitanteEquipo" type="text" name="visitanteEquipo" th:value="${visitanteEquipo}" placeholder="Código o documento">
+              </div>
+              <div class="campo-completo acciones-formulario">
+                <button type="submit">Generar PDF</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="info-card">
+            <h4 style="margin-top: 0;">Vehículos</h4>
+            <p>Genera un PDF de vehículos por tipo, estado o personal asociado.</p>
+            <form method="get" th:action="@{/reportes/vehiculos.pdf}" class="mini-form-grid" target="_blank">
+              <div>
+                <label for="tipoVehiculo">Tipo de vehículo</label>
+                <select id="tipoVehiculo" name="tipoVehiculo">
+                  <option value="">Todos</option>
+                  <option th:each="tipoItem : ${tiposVehiculoDisponibles}"
+                          th:value="${tipoItem}"
+                          th:text="${tipoItem}"
+                          th:selected="${tipoItem == tipoVehiculo}"></option>
+                </select>
+              </div>
+              <div>
+                <label for="estadoVehiculo">Estado</label>
+                <select id="estadoVehiculo" name="estadoVehiculo">
+                  <option value="">Todos</option>
+                  <option th:each="estadoItem : ${estadosBasicosDisponibles}"
+                          th:value="${estadoItem}"
+                          th:text="${estadoItem}"
+                          th:selected="${estadoItem == estadoVehiculo}"></option>
+                </select>
+              </div>
+              <div class="campo-completo">
+                <label for="visitanteVehiculo">Personal</label>
+                <input id="visitanteVehiculo" type="text" name="visitanteVehiculo" th:value="${visitanteVehiculo}" placeholder="Código o documento">
+              </div>
+              <div class="campo-completo acciones-formulario">
+                <button type="submit">Generar PDF</button>
+              </div>
+            </form>
+          </article>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Biometric Access. Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>

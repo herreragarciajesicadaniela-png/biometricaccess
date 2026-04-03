@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Correos - Biometric Access</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <style>
+    .correos-stack {
+      display: grid;
+      gap: 1.5rem;
+    }
+    .correos-panel {
+      background: #f9f9f9;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #d8e1ec;
+    }
+    .correos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem 1.25rem;
+      align-items: start;
+    }
+    .correos-grid .campo-completo {
+      grid-column: 1 / -1;
+    }
+    .correos-grid input,
+    .correos-grid select,
+    .correos-grid textarea {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .resumen-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .resumen-card {
+      background: #eef4fb;
+      border: 1px solid #d8e1ec;
+      border-radius: 14px;
+      padding: 1rem;
+    }
+    .resumen-card strong {
+      display: block;
+      font-size: 1.4rem;
+      color: #153a63;
+      margin-top: 0.35rem;
+    }
+    .acciones-formulario {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    .ayuda-box {
+      padding: 1rem 1.1rem;
+      border-radius: 12px;
+      background: #eef7ff;
+      border: 1px solid #d1e4f7;
+      color: #21486f;
+      line-height: 1.55;
+    }
+    @media (max-width: 960px) {
+      .correos-grid,
+      .resumen-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-container">
+    <div class="logo-nombre">
+      <img th:src="@{/img/logo.png}" alt="Logo">
+      <h1 style="margin: 0;">Biometric Access</h1>
+    </div>
+    <div class="perfil-dropdown">
+      <button class="perfil-btn">
+        <span th:text="${nombreUsuario}">Nombre Usuario</span>
+      </button>
+      <div class="perfil-menu">
+        <a th:href="@{/dashboard}">Panel</a>
+        <a th:href="@{/perfil}">Perfil</a>
+        <a th:href="@{/logout}">Cerrar sesion</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard-wrapper">
+  <div th:replace="~{fragments/menu :: sidebar}"></div>
+  <section class="container dashboard-contenido">
+    <h2>Envio masivo de correos</h2>
+    <p>Desde esta vista puedes enviar comunicaciones simples a usuarios, personal o ambos grupos usando los correos almacenados en el sistema.</p>
+
+    <div th:if="${ok != null and #strings.startsWith(ok, 'enviado:')}" class="estado-ok">
+      Se enviaron correctamente <strong th:text="${#strings.substring(ok, 8)}">0</strong> correos.
+    </div>
+    <div th:if="${error}" class="estado-error" th:text="${error}"></div>
+
+    <div class="correos-stack">
+      <section class="correos-panel">
+        <h3 style="margin-top:0;">Resumen de destinatarios</h3>
+        <div class="resumen-grid">
+          <div class="resumen-card">
+            Usuarios activos
+            <strong th:text="${resumen.usuariosActivos}">0</strong>
+          </div>
+          <div class="resumen-card">
+            Personal activo
+            <strong th:text="${resumen.visitantesActivos}">0</strong>
+          </div>
+          <div class="resumen-card">
+            Usuarios con correo
+            <strong th:text="${resumen.usuariosTodos}">0</strong>
+          </div>
+          <div class="resumen-card">
+            Personal con correo
+            <strong th:text="${resumen.visitantesTodos}">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="correos-panel">
+        <h3 style="margin-top:0;">Redactar correo</h3>
+        <form th:action="@{/correos/enviar}" method="post" class="correos-grid">
+          <div>
+            <label>Grupo de destinatarios</label>
+            <select name="destino" required>
+              <option th:each="destinoItem : ${destinosDisponibles}" th:value="${destinoItem}" th:text="${destinoItem}" th:selected="${destinoItem == destino}"></option>
+            </select>
+          </div>
+
+          <div>
+            <label>Filtro de estado</label>
+            <select name="soloActivos">
+              <option th:value="true" th:selected="${soloActivos}">Solo activos</option>
+              <option th:value="false" th:selected="${!soloActivos}">Todos con correo</option>
+            </select>
+          </div>
+
+          <div class="campo-completo">
+            <label>Asunto</label>
+            <input type="text" name="asunto" th:value="${asunto}" required>
+          </div>
+
+          <div class="campo-completo">
+            <label>Mensaje</label>
+            <textarea name="mensaje" rows="10" required th:text="${mensaje}"></textarea>
+          </div>
+
+          <div class="campo-completo acciones-formulario">
+            <button type="submit">Enviar correos</button>
+          </div>
+        </form>
+      </section>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Biometric Access. Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>
+
+
+

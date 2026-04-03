@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Perfil - Biometric Access</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <style>
+    .perfil-panel {
+      background: #f9f9f9;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #d8e1ec;
+    }
+    .perfil-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem 1.25rem;
+      align-items: start;
+    }
+    .perfil-grid .campo-completo {
+      grid-column: 1 / -1;
+    }
+    .perfil-grid input,
+    .perfil-grid select {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .preview-box {
+      padding: 0.8rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #d8e1ec;
+      background: #eef4fb;
+      color: #1b3555;
+      font-weight: 600;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+    }
+    .foto-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1rem 1.25rem;
+      align-items: start;
+    }
+    .foto-preview {
+      width: 180px;
+      height: 180px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1px solid #d8e1ec;
+      background: #eef4fb;
+      box-shadow: 0 10px 20px rgba(13, 32, 67, 0.08);
+    }
+    .foto-preview-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+      border: 1px dashed #b9cde3;
+      border-radius: 16px;
+      background: #f7fbff;
+      padding: 1rem;
+    }
+    .camara-box {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .camara-box video,
+    .camara-box canvas {
+      width: 100%;
+      max-width: 240px;
+      border-radius: 16px;
+      background: #0d2033;
+      border: 1px solid #cfe0f2;
+    }
+    .camara-acciones {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .acciones-formulario {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    .perfil-acciones-extra {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .perfil-acciones-extra a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.8rem 1.1rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      color: white;
+      background: #0d63ba;
+      box-shadow: 0 10px 20px rgba(13, 99, 186, 0.15);
+    }
+    @media (max-width: 1100px) {
+      .perfil-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .foto-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 768px) {
+      .perfil-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-container">
+    <div class="logo-nombre">
+      <img th:src="@{/img/logo.png}" alt="Logo">
+      <h1 style="margin: 0;">Biometric Access</h1>
+    </div>
+    <div class="perfil-dropdown">
+      <button class="perfil-btn">
+        <span th:text="${nombreUsuario}">Nombre Usuario</span>
+      </button>
+      <div class="perfil-menu">
+        <a th:href="@{/dashboard}">Panel</a>
+        <a th:href="@{/perfil}">Perfil</a>
+        <a th:href="@{/logout}">Cerrar sesion</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard-wrapper">
+  <div th:replace="~{fragments/menu :: sidebar}"></div>
+  <section class="container dashboard-contenido">
+    <h2>Mi perfil</h2>
+    <p>Desde esta vista puedes actualizar tus datos personales, cambiar tu contrasena y registrar tu foto.</p>
+
+    <div th:if="${ok == 'actualizado'}" class="estado-ok">
+      Perfil actualizado correctamente.
+    </div>
+    <div th:if="${error}" class="estado-error" th:text="${error}"></div>
+
+    <section class="perfil-panel">
+      <form th:action="@{/perfil}" method="post" enctype="multipart/form-data" class="perfil-grid">
+        <div>
+          <label>Rol</label>
+          <div class="preview-box" th:text="${usuario.rol.nombre}">ROL</div>
+        </div>
+
+        <div>
+          <label>Usuario</label>
+          <div class="preview-box" th:text="${usuario.username}">nombre.apellido</div>
+        </div>
+
+        <div>
+          <label>Correo</label>
+          <div class="preview-box" th:text="${usuario.email}">correo@biometricaccess.com</div>
+        </div>
+
+        <div>
+          <label>Numero de documento</label>
+          <div class="preview-box" th:text="${usuario.numeroDocumento}">100000001</div>
+        </div>
+
+        <div>
+          <label>Nombres</label>
+          <input type="text" name="nombres" th:value="${usuario.nombres}" required>
+        </div>
+
+        <div>
+          <label>Apellidos</label>
+          <input type="text" name="apellidos" th:value="${usuario.apellidos}" required>
+        </div>
+
+        <div>
+          <label>Telefono</label>
+          <input type="text" name="telefono" th:value="${usuario.telefono}">
+        </div>
+
+        <div class="campo-completo">
+          <label>Foto de perfil</label>
+          <div class="foto-grid">
+            <div class="camara-box">
+              <input id="fotoArchivoPerfil" type="file" name="fotoArchivo" accept="image/*">
+              <input id="fotoCapturadaPerfil" type="hidden" name="fotoCapturada">
+              <video id="camaraVideoPerfil" autoplay playsinline muted></video>
+              <canvas id="camaraCanvasPerfil" style="display:none;"></canvas>
+              <div class="camara-acciones">
+                <button id="activarCamaraBtnPerfil" type="button">Activar camara</button>
+                <button id="capturarFotoBtnPerfil" type="button">Tomar foto</button>
+              </div>
+            </div>
+            <div class="foto-preview-wrap">
+              <img id="fotoPreviewPerfil"
+                   class="foto-preview"
+                   th:src="${usuario.fotoUrl != null} ? @{${usuario.fotoUrl}} : @{/img/logo.png}"
+                   alt="Vista previa de foto">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label>Nueva contrasena (opcional)</label>
+          <input type="password" name="password">
+        </div>
+
+        <div>
+          <label>Confirmar nueva contrasena</label>
+          <input type="password" name="confirmarPassword">
+        </div>
+
+        <div class="campo-completo acciones-formulario">
+          <button type="submit">Guardar cambios</button>
+        </div>
+      </form>
+
+      <div class="perfil-acciones-extra">
+        <a th:href="@{/perfil/carnet/pdf}">Descargar carnet PDF</a>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Biometric Access. Todos los derechos reservados.</p>
+</footer>
+
+<script>
+  (function () {
+    const fotoArchivoInput = document.getElementById('fotoArchivoPerfil');
+    const fotoCapturadaInput = document.getElementById('fotoCapturadaPerfil');
+    const fotoPreview = document.getElementById('fotoPreviewPerfil');
+    const video = document.getElementById('camaraVideoPerfil');
+    const canvas = document.getElementById('camaraCanvasPerfil');
+    const activarCamaraBtn = document.getElementById('activarCamaraBtnPerfil');
+    const capturarFotoBtn = document.getElementById('capturarFotoBtnPerfil');
+    let stream = null;
+
+    if (fotoArchivoInput && fotoPreview && fotoCapturadaInput) {
+      fotoArchivoInput.addEventListener('change', function () {
+        const file = this.files && this.files[0];
+        if (!file) {
+          return;
+        }
+        fotoCapturadaInput.value = '';
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          fotoPreview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function activarCamara() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !video) {
+        return;
+      }
+      if (stream) {
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = stream;
+      } catch (error) {
+        console.error('No fue posible acceder a la camara', error);
+      }
+    }
+
+    function capturarFoto() {
+      if (!video || !canvas || !fotoPreview || !fotoCapturadaInput) {
+        return;
+      }
+      const width = video.videoWidth || 320;
+      const height = video.videoHeight || 240;
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      context.drawImage(video, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL('image/png');
+      fotoCapturadaInput.value = dataUrl;
+      fotoPreview.src = dataUrl;
+      if (fotoArchivoInput) {
+        fotoArchivoInput.value = '';
+      }
+    }
+
+    if (activarCamaraBtn) {
+      activarCamaraBtn.addEventListener('click', activarCamara);
+    }
+    if (capturarFotoBtn) {
+      capturarFotoBtn.addEventListener('click', async function () {
+        await activarCamara();
+        capturarFoto();
+      });
+    }
+  })();
+</script>
+</body>
+</html>
+
+

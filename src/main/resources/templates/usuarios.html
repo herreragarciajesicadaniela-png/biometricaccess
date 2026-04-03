@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Usuarios - Biometric Access</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <style>
+    .usuarios-stack {
+      display: grid;
+      gap: 1.5rem;
+    }
+    .usuarios-panel {
+      background: #f9f9f9;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid #d8e1ec;
+      min-width: 0;
+    }
+    .usuarios-form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem 1.25rem;
+      align-items: start;
+    }
+    .usuarios-form-grid .campo-completo {
+      grid-column: 1 / -1;
+    }
+    .usuarios-panel input,
+    .usuarios-panel select {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .usuarios-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .usuarios-busqueda {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .usuarios-busqueda input {
+      min-width: 320px;
+      max-width: 100%;
+    }
+    .usuarios-tabla-wrap {
+      overflow-x: auto;
+      width: 100%;
+      max-width: 100%;
+      border: 1px solid #e6e6e6;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .usuarios-tabla {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: collapse;
+    }
+    .usuarios-tabla th,
+    .usuarios-tabla td {
+      text-align: left;
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+    .usuarios-tabla thead tr {
+      background: #f5f7fb;
+    }
+    .preview-box {
+      padding: 0.8rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid #d8e1ec;
+      background: #eef4fb;
+      color: #1b3555;
+      font-weight: 600;
+      word-break: break-word;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+    }
+    .preview-help {
+      margin: 0.35rem 0 0;
+      font-size: 0.92rem;
+      color: #5f6b7a;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .badge-activo {
+      background: #eaf7ee;
+      color: #1f6b3b;
+    }
+    .badge-inactivo {
+      background: #fdecec;
+      color: #a12d2f;
+    }
+    .acciones-formulario {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    .foto-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 1rem 1.25rem;
+      align-items: start;
+    }
+    .foto-preview {
+      width: 180px;
+      height: 180px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1px solid #d8e1ec;
+      background: #eef4fb;
+      box-shadow: 0 10px 20px rgba(13, 32, 67, 0.08);
+    }
+    .foto-preview-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+      border: 1px dashed #b9cde3;
+      border-radius: 16px;
+      background: #f7fbff;
+      padding: 1rem;
+    }
+    .camara-box {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .camara-box video,
+    .camara-box canvas {
+      width: 100%;
+      max-width: 240px;
+      border-radius: 16px;
+      background: #0d2033;
+      border: 1px solid #cfe0f2;
+    }
+    .camara-acciones {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 1100px) {
+      .usuarios-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .foto-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 768px) {
+      .usuarios-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .usuarios-busqueda input {
+        min-width: 100%;
+      }
+      .usuarios-tabla {
+        min-width: 720px;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-container">
+    <div class="logo-nombre">
+      <img th:src="@{/img/logo.png}" alt="Logo">
+      <h1 style="margin: 0;">Biometric Access</h1>
+    </div>
+    <div class="perfil-dropdown">
+      <button class="perfil-btn">
+        <span th:text="${nombreUsuario}">Nombre Usuario</span>
+      </button>
+      <div class="perfil-menu">
+        <a th:href="@{/dashboard}">Panel</a>
+        <a th:href="@{/perfil}">Perfil</a>
+        <a th:href="@{/logout}">Cerrar sesi&oacute;n</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard-wrapper">
+  <div th:replace="~{fragments/menu :: sidebar}"></div>
+  <section class="container dashboard-contenido">
+    <h2>Gesti&oacute;n de usuarios</h2>
+    <p>M&oacute;dulo exclusivo para Administrador. Desde esta misma vista puedes registrar, consultar, actualizar e inhabilitar usuarios.</p>
+
+    <div th:if="${ok == 'registrado' and error == null}" class="estado-ok">
+      Usuario registrado correctamente. Usuario asignado:
+      <strong th:text="${usernameGenerado}">nombre.apellido</strong>
+      . Las credenciales temporales fueron enviadas al correo registrado.
+    </div>
+    <div th:if="${ok == 'registrado' and error != null}" class="estado-warn">
+      Usuario registrado correctamente. Usuario asignado:
+      <strong th:text="${usernameGenerado}">nombre.apellido</strong>
+      . Revisa el mensaje inferior para identificar por qu&eacute; no se enviaron las credenciales.
+    </div>
+    <div th:if="${ok == 'actualizado'}" class="estado-ok">
+      Usuario actualizado correctamente.
+    </div>
+    <div th:if="${ok == 'inactivado'}" class="estado-warn">
+      Usuario inhabilitado correctamente.
+    </div>
+    <div th:if="${error}" class="estado-error" th:text="${error}"></div>
+
+    <div class="usuarios-stack">
+      <section class="usuarios-panel">
+        <div class="modulo-cabecera">
+          <h3 style="margin:0;" th:text="${modoFormulario == 'edicion'} ? 'Actualizar usuario' : 'Registrar usuario'">Formulario</h3>
+          <a th:if="${modoFormulario == 'edicion'}" th:href="@{/usuarios}">Nuevo registro</a>
+        </div>
+
+        <form th:action="${modoFormulario == 'edicion'} ? @{/usuarios/{id}/editar(id=${usuarioEdicion.id})} : @{/usuarios/registrar}"
+              method="post"
+              enctype="multipart/form-data"
+              class="usuarios-form-grid">
+          <div>
+            <label>Rol</label>
+            <select name="rol" required>
+              <option th:each="rolItem : ${rolesDisponibles}" th:value="${rolItem}" th:text="${rolItem}" th:selected="${rolItem == rol}"></option>
+            </select>
+          </div>
+
+          <div>
+            <label>Tipo de documento</label>
+            <select name="tipoDocumento" required>
+              <option value="CC" th:selected="${tipoDocumento == 'CC'}">CC</option>
+              <option value="CE" th:selected="${tipoDocumento == 'CE'}">CE</option>
+              <option value="TI" th:selected="${tipoDocumento == 'TI'}">TI</option>
+            </select>
+          </div>
+
+          <div>
+            <label>N&uacute;mero de documento</label>
+            <input id="numeroDocumento" type="text" name="numeroDocumento" th:value="${numeroDocumento}" required>
+          </div>
+
+          <div>
+            <label>Tel&eacute;fono</label>
+            <input type="text" name="telefono" th:value="${telefono}">
+          </div>
+
+          <div>
+            <label>Nombres</label>
+            <input id="nombresUsuario" type="text" name="nombres" th:value="${nombres}" required>
+          </div>
+
+          <div>
+            <label>Apellidos</label>
+            <input id="apellidosUsuario" type="text" name="apellidos" th:value="${apellidos}" required>
+          </div>
+
+          <div>
+            <label>Correo electr&oacute;nico</label>
+            <input type="email" name="email" th:value="${correoActual}" placeholder="usuario@correo.com" required>
+          </div>
+
+          <div th:if="${modoFormulario == 'edicion'}">
+            <label>Estado</label>
+            <select name="estado">
+              <option value="ACTIVO" th:selected="${estado == 'ACTIVO'}">ACTIVO</option>
+              <option value="INACTIVO" th:selected="${estado == 'INACTIVO'}">INACTIVO</option>
+            </select>
+          </div>
+
+          <div class="campo-completo">
+            <label th:if="${modoFormulario == 'edicion'}">Usuario actual</label>
+            <label th:unless="${modoFormulario == 'edicion'}">Usuario asignado</label>
+
+            <div th:if="${modoFormulario == 'edicion'}" class="preview-box" th:text="${usernameActual}">nombre.apellido</div>
+            <div th:unless="${modoFormulario == 'edicion'}" id="usernamePreviewBox" class="preview-box" th:text="${usernamePreview != null ? usernamePreview : 'Se generar&aacute; autom&aacute;ticamente al completar nombres y apellidos'}">nombre.apellido</div>
+            <p th:unless="${modoFormulario == 'edicion'}" class="preview-help">
+              El sistema generar&aacute; una clave temporal y la enviar&aacute; al correo registrado junto con este usuario de acceso.
+            </p>
+          </div>
+
+          <div class="campo-completo">
+            <label>Foto del usuario</label>
+            <div class="foto-grid">
+              <div class="camara-box">
+                <input id="fotoArchivo" type="file" name="fotoArchivo" accept="image/*">
+                <input id="fotoCapturada" type="hidden" name="fotoCapturada">
+                <video id="camaraVideo" autoplay playsinline muted></video>
+                <canvas id="camaraCanvas" style="display:none;"></canvas>
+                <div class="camara-acciones">
+                  <button id="activarCamaraBtn" type="button">Activar c&aacute;mara</button>
+                  <button id="capturarFotoBtn" type="button">Tomar foto</button>
+                </div>
+                <p class="preview-help">Puedes cargar una imagen o usar la c&aacute;mara disponible para capturarla al instante.</p>
+              </div>
+              <div class="foto-preview-wrap">
+                <img id="fotoPreview"
+                     class="foto-preview"
+                     th:src="${fotoActual != null} ? @{${fotoActual}} : @{/img/logo.png}"
+                     alt="Vista previa de foto">
+              </div>
+            </div>
+          </div>
+
+          <div th:if="${modoFormulario == 'edicion'}">
+            <label>Nueva contrase&ntilde;a (opcional)</label>
+            <input type="password" name="password">
+          </div>
+
+          <div th:if="${modoFormulario == 'edicion'}">
+            <label>Confirmar nueva contrase&ntilde;a</label>
+            <input type="password" name="confirmarPassword">
+          </div>
+
+          <div class="campo-completo acciones-formulario">
+            <button type="submit" th:text="${modoFormulario == 'edicion'} ? 'Guardar cambios' : 'Registrar usuario'"></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="usuarios-panel">
+        <div class="usuarios-toolbar">
+          <h3 style="margin:0;">Listado de usuarios</h3>
+          <form class="usuarios-busqueda" method="get" th:action="@{/usuarios}">
+            <input type="text" name="filtro" th:value="${filtro}" placeholder="Buscar por documento, usuario, nombre o correo">
+            <button type="submit">Buscar</button>
+            <a th:href="@{/usuarios}">Limpiar</a>
+          </form>
+        </div>
+
+        <div class="usuarios-tabla-wrap">
+          <table class="usuarios-tabla tabla-compacta">
+            <thead>
+            <tr>
+              <th>Documento</th>
+              <th>Usuario</th>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(registros)}">
+              <td colspan="7" style="padding:14px; text-align:center; opacity:.75;">No hay usuarios para mostrar.</td>
+            </tr>
+            <tr th:each="usuario, i : ${registros}" th:style="${i.index % 2 == 0} ? 'background:#ffffff;' : 'background:#fbfcff;'">
+              <td th:text="${usuario.numeroDocumento}"></td>
+              <td th:text="${usuario.username}"></td>
+              <td th:text="${usuario.nombres + ' ' + usuario.apellidos}"></td>
+              <td th:text="${usuario.email}"></td>
+              <td th:text="${usuario.rol.nombre}"></td>
+              <td>
+                <span class="badge"
+                      th:classappend="${usuario.estado == 'ACTIVO'} ? ' badge-activo' : ' badge-inactivo'"
+                      th:text="${usuario.estado}">ACTIVO</span>
+              </td>
+              <td>
+                <details class="acciones-menu">
+                  <summary class="acciones-menu-btn">Acciones</summary>
+                  <div class="acciones-menu-panel">
+                    <a class="accion-link accion-actualizar" th:href="@{/usuarios(modo='editar', id=${usuario.id})}">Actualizar</a>
+                    <a class="accion-link accion-pdf" th:href="@{/usuarios/{id}/carnet/pdf(id=${usuario.id})}">Carnet PDF</a>
+                    <form th:action="@{/usuarios/{id}/inactivar(id=${usuario.id})}" method="post" style="margin:0;">
+                      <button class="accion-btn accion-inhabilitar" type="submit" th:disabled="${usuario.estado == 'INACTIVO'}">Inhabilitar</button>
+                    </form>
+                  </div>
+                </details>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Biometric Access. Todos los derechos reservados.</p>
+</footer>
+
+<script>
+  (function () {
+    const usernamePreviewBox = document.getElementById('usernamePreviewBox');
+    const nombresInput = document.getElementById('nombresUsuario');
+    const apellidosInput = document.getElementById('apellidosUsuario');
+    const fotoArchivoInput = document.getElementById('fotoArchivo');
+    const fotoCapturadaInput = document.getElementById('fotoCapturada');
+    const fotoPreview = document.getElementById('fotoPreview');
+    const video = document.getElementById('camaraVideo');
+    const canvas = document.getElementById('camaraCanvas');
+    const activarCamaraBtn = document.getElementById('activarCamaraBtn');
+    const capturarFotoBtn = document.getElementById('capturarFotoBtn');
+    let stream = null;
+
+    function limpiar(valor) {
+      return (valor || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .trim()
+        .split(/\s+/)[0] || '';
+    }
+
+    if (usernamePreviewBox && nombresInput && apellidosInput) {
+      function actualizarPreview() {
+        const nombre = limpiar(nombresInput.value);
+        const apellido = limpiar(apellidosInput.value);
+
+        if (!nombre || !apellido) {
+          usernamePreviewBox.innerHTML = 'Se generar&aacute; autom&aacute;ticamente al completar nombres y apellidos';
+          return;
+        }
+
+        usernamePreviewBox.textContent = nombre + '.' + apellido;
+      }
+
+      nombresInput.addEventListener('input', actualizarPreview);
+      apellidosInput.addEventListener('input', actualizarPreview);
+      actualizarPreview();
+    }
+
+    if (fotoArchivoInput && fotoCapturadaInput && fotoPreview) {
+      fotoArchivoInput.addEventListener('change', function () {
+        const file = this.files && this.files[0];
+        if (!file) {
+          return;
+        }
+        fotoCapturadaInput.value = '';
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          fotoPreview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function activarCamara() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !video) {
+        return;
+      }
+      if (stream) {
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = stream;
+      } catch (error) {
+        console.error('No fue posible acceder a la c&aacute;mara', error);
+      }
+    }
+
+    function capturarFoto() {
+      if (!video || !canvas || !fotoPreview || !fotoCapturadaInput) {
+        return;
+      }
+      const width = video.videoWidth || 320;
+      const height = video.videoHeight || 240;
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      context.drawImage(video, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL('image/png');
+      fotoCapturadaInput.value = dataUrl;
+      fotoPreview.src = dataUrl;
+      if (fotoArchivoInput) {
+        fotoArchivoInput.value = '';
+      }
+    }
+
+    if (activarCamaraBtn) {
+      activarCamaraBtn.addEventListener('click', activarCamara);
+    }
+    if (capturarFotoBtn) {
+      capturarFotoBtn.addEventListener('click', async function () {
+        await activarCamara();
+        capturarFoto();
+      });
+    }
+  })();
+</script>
+</body>
+</html>

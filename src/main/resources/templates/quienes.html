@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Biometric Access - Quiénes Somos</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <div class="logo-nombre">
+        <img th:src="@{/img/logo.png}" alt="Logo">
+        <h1 style="margin: 0;">Biometric Access</h1>
+      </div>
+      <nav class="nav-derecha">
+        <a th:href="@{/index}">Inicio</a>
+        <a th:href="@{/servicios}">Servicios</a>
+        <a th:href="@{/quienes}">Quiénes Somos</a>
+        <a th:href="@{/contacto}">Contacto</a>
+        <a th:href="@{/login}">Login</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="container">
+      <h2>Quiénes Somos</h2>
+      <div class="quienes-wrapper">
+        <img th:src="@{/img/equipo.png}" alt="Nuestro equipo">
+        <div class="quienes-text">
+          <p>
+            Biometric Access es un proyecto desarrollado por aprendices del SENA, enfocado en resolver retos reales
+            de acceso y control institucional mediante soluciones tecnológicas seguras y eficientes.
+          </p>
+          <p>
+            Nuestro objetivo es transformar la experiencia de ingreso mediante automatización, trazabilidad y
+            conectividad, siempre alineados con los valores de innovación, responsabilidad y mejora continua.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <p>&copy; 2025 Biometric Access. Todos los derechos reservados.</p>
+  </footer>
+</body>
+</html>
+

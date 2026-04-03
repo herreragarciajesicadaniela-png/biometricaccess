@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>500 - Error interno</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <style>
+    .error-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+    }
+    .error-card {
+      width: min(720px, 100%);
+      background: #fff;
+      border: 1px solid #d9e4f0;
+      border-radius: 24px;
+      box-shadow: 0 22px 48px rgba(13, 32, 67, 0.12);
+      padding: 2.5rem;
+      text-align: center;
+    }
+    .error-code {
+      font-size: 5rem;
+      font-weight: 800;
+      color: #0d63ba;
+      margin: 0;
+      line-height: 1;
+    }
+    .error-card h1 {
+      margin: 1rem 0 0.75rem;
+      color: #16385f;
+    }
+    .error-card p {
+      color: #5d7288;
+      font-size: 1.05rem;
+      margin-bottom: 1.75rem;
+    }
+    .error-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .error-actions a {
+      text-decoration: none;
+      padding: 0.85rem 1.4rem;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .error-primary {
+      background: #0d63ba;
+      color: #fff;
+    }
+    .error-secondary {
+      background: #eef5fc;
+      color: #16385f;
+    }
+  </style>
+</head>
+<body>
+  <div class="error-shell">
+    <section class="error-card">
+      <p class="error-code">500</p>
+      <h1>Error interno del sistema</h1>
+      <p>Se presentó un problema inesperado al procesar la solicitud. Intenta nuevamente o vuelve al panel principal.</p>
+      <div class="error-actions">
+        <a class="error-primary" th:href="@{/dashboard}">Volver al panel</a>
+        <a class="error-secondary" th:href="@{/login}">Ir al inicio de sesión</a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
+

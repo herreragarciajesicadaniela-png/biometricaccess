@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel - Biometric Access</title>
+  <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+  <link rel="stylesheet" th:href="@{/css/estilos.css}">
+  <style>
+    .panel-stack {
+      display: grid;
+      gap: 1.5rem;
+    }
+    .panel-hero {
+      background: linear-gradient(135deg, #0d63ba 0%, #1c78d7 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 1.6rem;
+      box-shadow: 0 18px 34px rgba(13, 99, 186, 0.18);
+    }
+    .panel-hero h2 {
+      margin: 0 0 0.75rem;
+      font-size: 2rem;
+    }
+    .panel-hero p {
+      margin: 0;
+      max-width: 760px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.95);
+    }
+    .panel-badges {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .panel-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 0.55rem 0.95rem;
+      font-weight: 600;
+    }
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .perfil-resumen {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .perfil-foto {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      object-fit: cover;
+      border: 4px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .perfil-foto-placeholder {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.14);
+      border: 4px solid rgba(255, 255, 255, 0.18);
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+    }
+    .panel-card {
+      border: 1px solid #d8e1ec;
+      border-radius: 16px;
+      padding: 1.35rem;
+      background: #fbfdff;
+    }
+    .panel-card h3 {
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+      color: #173a63;
+    }
+    .panel-card p {
+      margin-top: 0;
+      line-height: 1.55;
+      color: #41566f;
+    }
+    .panel-links {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .panel-link {
+      display: block;
+      padding: 0.9rem 1rem;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #16365d;
+      background: #eef4fb;
+      border: 1px solid #d7e3f1;
+      font-weight: 600;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .panel-link:hover {
+      transform: translateY(-1px);
+      background: #e5f0fb;
+      box-shadow: 0 10px 20px rgba(13, 32, 67, 0.08);
+    }
+    .panel-lista {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: #41566f;
+      line-height: 1.65;
+    }
+    @media (max-width: 960px) {
+      .panel-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-container">
+    <div class="logo-nombre">
+      <img th:src="@{/img/logo.png}" alt="Logo">
+      <h1 style="margin: 0;">Biometric Access</h1>
+    </div>
+    <div class="perfil-dropdown">
+      <button class="perfil-btn">
+        <span th:text="${nombreUsuario}">Nombre Usuario</span>
+      </button>
+      <div class="perfil-menu">
+        <a th:href="@{/dashboard}">Panel</a>
+        <a th:href="@{/perfil}">Perfil</a>
+        <a th:href="@{/logout}">Cerrar sesion</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard-wrapper">
+  <div th:replace="~{fragments/menu :: sidebar}"></div>
+  <section class="container dashboard-contenido">
+    <div class="panel-stack">
+      <section class="panel-hero">
+        <div class="perfil-resumen">
+          <img th:if="${usuario.fotoUrl != null}" class="perfil-foto" th:src="@{${usuario.fotoUrl}}" alt="Foto de usuario">
+          <div th:unless="${usuario.fotoUrl != null}" class="perfil-foto-placeholder"
+               th:text="${#strings.substring(nombreUsuario,0,1)}">U</div>
+          <div>
+            <h2>Bienvenido al panel principal</h2>
+            <p>
+              Bienvenido, <strong th:text="${nombreUsuario}">[Usuario]</strong>. Desde este espacio puedes gestionar los procesos
+              principales del sistema de control de acceso, mantener actualizada la informacion de personal y consultar
+              los registros operativos segun tu rol.
+            </p>
+          </div>
+        </div>
+        <div class="panel-badges">
+          <span class="panel-badge">Usuario: <span th:text="${nombreUsuario}">[Usuario]</span></span>
+          <span class="panel-badge">Rol: <span th:text="${rolUsuario}">[Rol]</span></span>
+          <span class="panel-badge">Plataforma: Biometric Access</span>
+        </div>
+      </section>
+
+      <section class="panel-grid">
+        <article class="panel-card">
+          <h3>Que puedes hacer aqui</h3>
+          <p>
+            El sistema esta organizado para facilitar el registro, consulta, actualizacion e inhabilitacion controlada
+            de la informacion que soporta el ingreso de personas al entorno institucional.
+          </p>
+          <ul class="panel-lista">
+            <li>Gestionar usuarios internos segun permisos.</li>
+            <li>Registrar personal con su perfil institucional o externo.</li>
+            <li>Asociar equipos y vehiculos a cada persona registrada.</li>
+            <li>Registrar ingresos y cerrar salidas desde un mismo flujo.</li>
+            <li>Generar reportes PDF para seguimiento y control.</li>
+          </ul>
+        </article>
+
+        <article class="panel-card">
+          <h3>Accesos rapidos</h3>
+          <div class="panel-links">
+            <a class="panel-link" th:href="@{/personal}">Ir al modulo de personal</a>
+            <a class="panel-link" th:href="@{/ingresos}">Ir al modulo de ingresos</a>
+            <a class="panel-link" th:href="@{/equipos}">Ir al modulo de equipos</a>
+            <a class="panel-link" th:href="@{/vehiculos}">Ir al modulo de vehiculos</a>
+            <a class="panel-link" th:href="@{/usuarios}" sec:authorize="hasRole('ADMINISTRADOR')">Ir al modulo de usuarios</a>
+            <a class="panel-link" th:href="@{/reportes}" sec:authorize="hasAnyRole('ADMINISTRADOR','COORDINADOR')">Ir al modulo de reportes</a>
+          </div>
+        </article>
+
+        <article class="panel-card">
+          <h3>Orientacion segun tu rol</h3>
+          <p th:if="${rolUsuario == 'ADMINISTRADOR'}">
+            Como administrador, tienes control total sobre la gestion del sistema, los usuarios internos y la consulta
+            de reportes. Este perfil te permite supervisar el funcionamiento general de la plataforma.
+          </p>
+          <p th:if="${rolUsuario == 'COORDINADOR'}">
+            Como coordinador, puedes gestionar la operacion diaria del sistema, administrar personal, equipos,
+            vehiculos, ingresos y generar reportes para seguimiento institucional.
+          </p>
+          <p th:if="${rolUsuario == 'GUARDA_SEGURIDAD'}">
+            Como guarda de seguridad, tu enfoque principal esta en la operacion diaria: registrar personal, verificar
+            sus equipos o vehiculos y controlar las entradas y salidas de forma agil.
+          </p>
+        </article>
+
+        <article class="panel-card">
+          <h3>Recomendaciones de uso</h3>
+          <ul class="panel-lista">
+            <li>Verifica siempre el perfil de la persona antes de registrar el ingreso.</li>
+            <li>Si la persona trae equipo o vehiculo, valida la referencia asociada antes de confirmar.</li>
+            <li>Manten actualizados los estados activos e inactivos para conservar consistencia.</li>
+            <li>Usa los reportes PDF para seguimiento, control y sustentacion institucional.</li>
+          </ul>
+        </article>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2026 Biometric Access. Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>
+
+
+
+
+
+
