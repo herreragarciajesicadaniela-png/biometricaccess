@@ -13,9 +13,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -129,7 +132,7 @@ public class IngresoService {
                 .estadoIngreso(requiereSalida ? "ACTIVO" : "FINALIZADO")
                 .equipo(equipo)
                 .vehiculo(vehiculo)
-                .motivoVisita(normalizarTextoOpcional(motivoVisita))
+                .motivoVisita(normalizarMotivoVisita(motivoVisita))
                 .observaciones(normalizarTextoOpcional(observaciones))
                 .build();
 
@@ -231,6 +234,24 @@ public class IngresoService {
 
     private String normalizarTextoOpcional(String valor) {
         return valor == null || valor.isBlank() ? null : valor.trim();
+    }
+
+    private String normalizarMotivoVisita(String valor) {
+        String texto = normalizarTextoOpcional(valor);
+        if (texto == null || !texto.contains(",")) {
+            return texto;
+        }
+
+        LinkedHashSet<String> partes = Arrays.stream(texto.split(","))
+                .map(String::trim)
+                .filter(parte -> !parte.isBlank())
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+
+        if (partes.isEmpty()) {
+            return null;
+        }
+
+        return String.join(", ", partes);
     }
 
     private String construirDescripcionEquipo(Equipo equipo) {

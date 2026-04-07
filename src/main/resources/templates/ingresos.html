@@ -222,8 +222,6 @@
             <p class="helper-text">Para personal externo puedes registrar el motivo libremente.</p>
           </div>
 
-          <input id="motivoVisitaHidden" type="hidden" name="motivoVisita">
-
           <div class="campo-completo">
             <label>Observaciones</label>
             <textarea name="observaciones" rows="3" placeholder="Opcional"></textarea>
@@ -316,11 +314,10 @@
     const motivoInputBloque = document.getElementById('motivoInputBloque');
     const motivoVisitaSelect = document.getElementById('motivoVisitaSelect');
     const motivoVisitaInput = document.getElementById('motivoVisitaInput');
-    const motivoVisitaHidden = document.getElementById('motivoVisitaHidden');
     const motivoSelectHelper = document.getElementById('motivoSelectHelper');
     let perfilVisitanteActual = '';
 
-    if (!formIngreso || !tipoIngresoSelect || !identificadorVisitanteInput || !campoReferenciaActivo || !referenciaActivoLabel || !referenciaActivoInput || !referenciaActivoHelper || !visitanteResumen || !visitanteResumenTexto || !motivoSelectBloque || !motivoInputBloque || !motivoVisitaSelect || !motivoVisitaInput || !motivoVisitaHidden || !motivoSelectHelper) {
+    if (!formIngreso || !tipoIngresoSelect || !identificadorVisitanteInput || !campoReferenciaActivo || !referenciaActivoLabel || !referenciaActivoInput || !referenciaActivoHelper || !visitanteResumen || !visitanteResumenTexto || !motivoSelectBloque || !motivoInputBloque || !motivoVisitaSelect || !motivoVisitaInput || !motivoSelectHelper) {
       return;
     }
 
@@ -463,9 +460,14 @@
     }
 
     formIngreso.addEventListener('submit', function () {
-      motivoVisitaHidden.value = perfilVisitanteActual === 'VISITANTE'
-              ? motivoVisitaInput.value.trim()
-              : motivoVisitaSelect.value;
+      if (perfilVisitanteActual === 'VISITANTE') {
+        motivoVisitaInput.setAttribute('name', 'motivoVisita');
+        motivoVisitaSelect.removeAttribute('name');
+        return;
+      }
+
+      motivoVisitaSelect.setAttribute('name', 'motivoVisita');
+      motivoVisitaInput.removeAttribute('name');
     });
 
     tipoIngresoSelect.addEventListener('change', actualizarCampoReferencia);
