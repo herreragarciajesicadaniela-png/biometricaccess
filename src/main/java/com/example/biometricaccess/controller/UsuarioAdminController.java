@@ -40,6 +40,7 @@ public class UsuarioAdminController {
                          @RequestParam(required = false) Integer id,
                          @RequestParam(required = false) String ok,
                          @RequestParam(required = false) String username,
+                         @RequestParam(required = false) String claveTemporal,
                          @RequestParam(required = false) String error,
                          Model model,
                          Authentication authentication) {
@@ -49,6 +50,7 @@ public class UsuarioAdminController {
         model.addAttribute("filtro", filtro);
         model.addAttribute("ok", ok);
         model.addAttribute("usernameGenerado", username);
+        model.addAttribute("claveTemporalGenerada", claveTemporal);
         model.addAttribute("error", error);
 
         if ("editar".equalsIgnoreCase(modo) && id != null) {
@@ -78,13 +80,21 @@ public class UsuarioAdminController {
                     rol, tipoDocumento, numeroDocumento, nombres, apellidos, email, telefono, fotoArchivo, fotoCapturada
             );
             Usuario creado = resultado.usuario();
-            correoMasivoService.enviarCredencialesAcceso(
-                    creado.getEmail(),
-                    creado.getNombres() + " " + creado.getApellidos(),
-                    creado.getUsername(),
-                    resultado.claveTemporal()
-            );
-            return "redirect:/usuarios?ok=registrado&username=" + creado.getUsername();
+
+            try {
+                correoMasivoService.enviarCredencialesAcceso(
+                        creado.getEmail(),
+                        creado.getNombres() + " " + creado.getApellidos(),
+                        creado.getUsername(),
+                        resultado.claveTemporal()
+                );
+                return "redirect:/usuarios?ok=registrado&username=" + normalizarMensaje(creado.getUsername());
+            } catch (RuntimeException ex) {
+                return "redirect:/usuarios?ok=registrado"
+                        + "&username=" + normalizarMensaje(creado.getUsername())
+                        + "&claveTemporal=" + normalizarMensaje(resultado.claveTemporal())
+                        + "&error=" + normalizarMensaje(ex.getMessage());
+            }
         } catch (RuntimeException ex) {
             String mensaje = ex.getMessage() == null || ex.getMessage().isBlank()
                     ? "No fue posible completar el registro del usuario."

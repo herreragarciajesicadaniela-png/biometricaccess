@@ -6,6 +6,7 @@ import com.example.biometricaccess.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -38,15 +39,18 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CorreoMasivoService correoMasivoService;
     private final Path directorioFotos;
 
     public UsuarioService(UsuarioRepository usuarioRepository,
                           RolRepository rolRepository,
                           PasswordEncoder passwordEncoder,
+                          CorreoMasivoService correoMasivoService,
                           @Value("${app.storage.root:uploads}") String storageRoot) {
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
+        this.correoMasivoService = correoMasivoService;
         this.directorioFotos = Path.of(storageRoot, "usuarios").toAbsolutePath().normalize();
     }
 
@@ -77,6 +81,31 @@ public class UsuarioService {
 
     public record RegistroUsuarioResultado(Usuario usuario, String claveTemporal) {}
     public record RecuperacionPasswordResultado(Usuario usuario, String claveTemporal) {}
+
+    @Transactional
+    public RegistroUsuarioResultado registrarUsuarioYEnviarCredenciales(String nombreRol,
+                                                                        String tipoDocumento,
+                                                                        String numeroDocumento,
+                                                                        String nombres,
+                                                                        String apellidos,
+                                                                        String email,
+                                                                        String telefono,
+                                                                        MultipartFile fotoArchivo,
+                                                                        String fotoCapturadaBase64) {
+        RegistroUsuarioResultado resultado = registrarUsuario(
+                nombreRol, tipoDocumento, numeroDocumento, nombres, apellidos, email, telefono, fotoArchivo, fotoCapturadaBase64
+        );
+
+        Usuario usuario = resultado.usuario();
+        correoMasivoService.enviarCredencialesAcceso(
+                usuario.getEmail(),
+                usuario.getNombres() + " " + usuario.getApellidos(),
+                usuario.getUsername(),
+                resultado.claveTemporal()
+        );
+
+        return resultado;
+    }
 
     public RegistroUsuarioResultado registrarUsuario(String nombreRol,
                                                      String tipoDocumento,
@@ -241,6 +270,18 @@ public class UsuarioService {
         usuario.setDebeCambiarPassword(true);
         usuario.setFechaActualizacion(LocalDateTime.now());
         return new RecuperacionPasswordResultado(usuarioRepository.save(usuario), claveTemporal);
+    }
+
+    @Transactional
+    public void generarNuevaClaveTemporalYEnviarRecuperacion(String acceso) {
+        RecuperacionPasswordResultado resultado = generarNuevaClaveTemporalPorAcceso(acceso);
+        Usuario usuario = resultado.usuario();
+        correoMasivoService.enviarRecuperacionPassword(
+                usuario.getEmail(),
+                usuario.getNombres() + " " + usuario.getApellidos(),
+                usuario.getUsername(),
+                resultado.claveTemporal()
+        );
     }
 
     public void inhabilitarUsuario(Integer idUsuario, String usernameActual) {

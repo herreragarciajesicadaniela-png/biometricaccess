@@ -207,7 +207,11 @@
     <div th:if="${ok == 'registrado' and error != null}" class="estado-warn">
       Usuario registrado correctamente. Usuario asignado:
       <strong th:text="${usernameGenerado}">nombre.apellido</strong>
-      . Revisa el mensaje inferior para identificar por qu&eacute; no se enviaron las credenciales.
+      . No fue posible enviar las credenciales por correo. Revisa el mensaje inferior y usa la clave temporal mostrada para entregar el acceso de forma controlada.
+    </div>
+    <div th:if="${ok == 'registrado' and claveTemporalGenerada != null}" class="estado-warn">
+      Clave temporal generada:
+      <strong th:text="${claveTemporalGenerada}">Tmp-XXXXXXX</strong>
     </div>
     <div th:if="${ok == 'actualizado'}" class="estado-ok">
       Usuario actualizado correctamente.

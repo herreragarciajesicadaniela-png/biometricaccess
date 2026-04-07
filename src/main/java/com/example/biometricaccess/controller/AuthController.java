@@ -1,7 +1,5 @@
 package com.example.biometricaccess.controller;
 
-import com.example.biometricaccess.model.Usuario;
-import com.example.biometricaccess.service.CorreoMasivoService;
 import com.example.biometricaccess.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -15,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AuthController {
 
     private final UsuarioService usuarioService;
-    private final CorreoMasivoService correoMasivoService;
 
     @GetMapping("/login")
     public String login() {
@@ -34,14 +31,7 @@ public class AuthController {
     @PostMapping("/recuperar-password")
     public String procesarRecuperacion(@RequestParam String acceso) {
         try {
-            UsuarioService.RecuperacionPasswordResultado resultado = usuarioService.generarNuevaClaveTemporalPorAcceso(acceso);
-            Usuario usuario = resultado.usuario();
-            correoMasivoService.enviarRecuperacionPassword(
-                    usuario.getEmail(),
-                    usuario.getNombres() + " " + usuario.getApellidos(),
-                    usuario.getUsername(),
-                    resultado.claveTemporal()
-            );
+            usuarioService.generarNuevaClaveTemporalYEnviarRecuperacion(acceso);
             return "redirect:/recuperar-password?ok=Se%20ha%20enviado%20una%20nueva%20clave%20temporal%20al%20correo%20registrado.";
         } catch (RuntimeException ex) {
             return "redirect:/recuperar-password?error=" + ex.getMessage().replace(" ", "%20");

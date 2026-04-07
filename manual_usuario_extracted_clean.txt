@@ -1,0 +1,656 @@
+﻿
+
+
+
+
+
+
+
+
+
+
+Desarrollo de Sistemas de información para la empresa Biometric Access
+MANUAL DE USUARIO
+
+
+
+
+
+
+Versión: 0002
+NORMA IEEE
+Fecha: 03/04/2026
+
+
+
+
+
+
+
+VERSION 02.
+Queda prohibido cualquier tipo de explotación y, en particular, la reproducción, distribución, comunicación pública y/o transformación, total o parcial, por cualquier medio, de este documento sin el previo consentimiento expreso, protegidas es la Ley 23 de 1982, conocida como la "Ley de Derechos de Autor”. Colombiana.
+
+
+
+SENA
+CENTRO DE SERVICIOS FINANCIEROS
+COORDINACIÓN DE TECNOLOGÍAS DE LA INFORMACIÓN. 
+Proyecto
+Biometric Access
+Entregable
+Manual de Usuario
+Autor
+		 TEAM SCRUM (Nº    3 ).  Tecnólogo en Análisis y Desarrollo de Software
+Versión/Edición
+0002
+Fecha Versión
+03/04/2026
+Aprobado por
+
+Fecha Aprobación
+DD/MM/AAAA
+ADSO FICHA Nº
+2922208
+Nº Total de Páginas
+36NUMPAGES
+
+
+REGISTRO DE CAMBIOS
+
+Versión
+Causa del Cambio
+Responsable del Cambio
+Fecha del Cambio
+0001
+Versión inicial
+Jesica Daniela Herrera
+27/03/2026
+0002
+Versión 2
+Jesica Daniela Herrera
+03/04/2026
+0003
+N/A
+N/A
+N/A
+
+
+CONTROL DE DISTRIBUCIÓN
+
+Nombre y Apellidos (3)
+Jesica Daniela Herrera Garcia 
+Nicolás Beltrán Quintero 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		
+		TABLA DE CONTENIDO
+		
+Contenido
+	 TOC \o "1-3" \h \z \u Manual de Usuario para Despliegue	 PAGEREF _Toc226223953 \h 4
+	1. Introducción	 PAGEREF _Toc226223954 \h 4
+	1.1 Objetivo del documento	 PAGEREF _Toc226223955 \h 4
+	1.2 Alcance	 PAGEREF _Toc226223956 \h 4
+	1.3 Resumen del proyecto	 PAGEREF _Toc226223957 \h 4
+	2. Requisitos Previos	 PAGEREF _Toc226223958 \h 5
+	2.1 Requisitos de Hardware	 PAGEREF _Toc226223959 \h 5
+	2.2 Requisitos de Software	 PAGEREF _Toc226223960 \h 5
+	2.3 Dependencias	 PAGEREF _Toc226223961 \h 5
+	2.4 Permisos y Accesos	 PAGEREF _Toc226223962 \h 6
+	3. Preparación del Entorno	 PAGEREF _Toc226223963 \h 6
+	3.1 Acceso al sistema	 PAGEREF _Toc226223964 \h 6
+	3.2 Inicio de sesión	 PAGEREF _Toc226223965 \h 8
+	3.3 Primer acceso al sistema	 PAGEREF _Toc226223966 \h 10
+	3.4 Recuperación de contraseña	 PAGEREF _Toc226223967 \h 11
+	3.6 Consideraciones importantes	 PAGEREF _Toc226223968 \h 13
+	3.7 Configuración del Entorno de Producción	 PAGEREF _Toc226223969 \h 14
+	3.8 Variables de Entorno	 PAGEREF _Toc226223970 \h 14
+	4. Uso del Sistema	 PAGEREF _Toc226223971 \h 15
+	Panel Principal (Dashboard)	 PAGEREF _Toc226223972 \h 15
+	Navegación dentro del sistema	 PAGEREF _Toc226223973 \h 16
+	Acceso a los módulos	 PAGEREF _Toc226223974 \h 16
+	MÓDULO PERFIL	 PAGEREF _Toc226223975 \h 20
+	MÓDULO PERSONAL	 PAGEREF _Toc226223976 \h 21
+	MÓDULO EQUIPOS	 PAGEREF _Toc226223977 \h 23
+	MÓDULO VEHÍCULOS	 PAGEREF _Toc226223978 \h 24
+	MÓDULO INGRESOS	 PAGEREF _Toc226223979 \h 26
+	MÓDULO QR	 PAGEREF _Toc226223980 \h 27
+	MÓDULO REPORTES	 PAGEREF _Toc226223981 \h 28
+	MÓDULO CORREOS	 PAGEREF _Toc226223982 \h 30
+	4.3 Consideraciones sobre la navegación	 PAGEREF _Toc226223983 \h 32
+	5. Configuración Post-Uso	 PAGEREF _Toc226223984 \h 32
+	6. Solución de Problemas	 PAGEREF _Toc226223985 \h 32
+	6.1 Errores comunes	 PAGEREF _Toc226223986 \h 32
+	6.2 Preguntas frecuentes (FAQ)	 PAGEREF _Toc226223987 \h 33
+	7. Mantenimiento y Actualizaciones	 PAGEREF _Toc226223988 \h 34
+	7.1 Actualización del sistema	 PAGEREF _Toc226223989 \h 34
+	7.2 Uso continuo del sistema	 PAGEREF _Toc226223990 \h 34
+	8. Documentación y Contacto	 PAGEREF _Toc226223991 \h 35
+	8.1 Documentación adicional	 PAGEREF _Toc226223992 \h 35
+	8.2 Soporte y contacto	 PAGEREF _Toc226223993 \h 35
+	9. Anexos	 PAGEREF _Toc226223994 \h 36
+	9.1 Configuraciones de ejemplo	 PAGEREF _Toc226223995 \h 36
+	9.2 Información complementaria	 PAGEREF _Toc226223996 \h 36
+
+		
+Manual de Usuario para Despliegue
+1. Introducción
+1.1 Objetivo del documento
+El presente manual de usuario tiene como finalidad orientar de manera clara y organizada a los usuarios del sistema Biometric Access en el uso correcto de sus funciones principales. Este documento describe el acceso a la plataforma, la navegación por sus módulos, el registro y consulta de información, así como las acciones permitidas según el rol asignado dentro del sistema.
+Adicionalmente, el manual busca servir como guía de apoyo para la operación diaria, facilitando el aprendizaje del manejo de la aplicación y reduciendo errores en el registro, actualización y consulta de datos. De esta manera, se pretende garantizar un uso adecuado, seguro y eficiente de la plataforma dentro del entorno institucional. 
+1.2 Alcance
+Este manual está dirigido a los usuarios finales autorizados para operar el sistema Biometric Access, especialmente a los roles de Administrador, Coordinador y Guarda de Seguridad, quienes interactúan con los diferentes módulos de la plataforma de acuerdo con sus permisos y responsabilidades. El documento también puede ser utilizado como material de apoyo para procesos de capacitación, inducción y consulta durante la operación del sistema. 
+El alcance de este manual comprende la explicación funcional de los módulos implementados en la aplicación, incluyendo el inicio de sesión, recuperación de contraseña, primer acceso, panel principal, gestión de usuarios, personal, equipos, vehículos, ingresos, ingreso rápido por QR, reportes, perfil y correos. No se incluyen en este documento configuraciones técnicas internas, variables de entorno, procesos de despliegue, ni módulos no implementados como auditoría, ya que estos elementos corresponden a documentación técnica y no al manual de usuario. 
+1.3 Resumen del proyecto
+Biometric Access es una aplicación web desarrollada para apoyar el control de acceso de personas dentro de una institución, permitiendo registrar y gestionar información relacionada con usuarios, personal, equipos, vehículos e ingresos. El sistema centraliza estos procesos en una única plataforma, facilitando la consulta, actualización y seguimiento de la información de manera organizada y en tiempo real. 
+Asimismo, la plataforma incorpora funcionalidades complementarias como el ingreso rápido mediante código QR, la generación de reportes en formato PDF, la administración del perfil de usuario y el envío de correos según criterios definidos. Gracias a estas características, el sistema contribuye a optimizar los procesos operativos, mejorar la trazabilidad de la información y fortalecer el control institucional sobre los registros de entrada y salida. 
+2. Requisitos Previos
+Antes de comenzar a utilizar el sistema Biometric Access, es importante que el usuario cuente con algunos elementos básicos que permitirán el correcto funcionamiento de la plataforma. A continuación, se describen los requisitos necesarios de manera clara y sencilla.
+2.1 Requisitos de Hardware
+Para acceder al sistema, el usuario debe contar con un equipo de cómputo que le permita navegar en internet de forma adecuada. Se recomienda que el equipo tenga las siguientes características mínimas:
+Computador de escritorio o portátil en buen estado de funcionamiento 
+Procesador básico (Dual Core o superior) 
+Memoria RAM de al menos 4 GB 
+Pantalla que permita visualizar correctamente la información 
+Dispositivo con cámara (opcional), en caso de utilizar funciones como captura de fotografía o escaneo de códigos QR 
+Estos requisitos garantizan que el sistema funcione de manera fluida y sin interrupciones durante su uso.
+2.2 Requisitos de Software
+El sistema Biometric Access funciona completamente desde un navegador web, por lo que no es necesario instalar programas adicionales en el equipo. Sin embargo, se recomienda tener en cuenta lo siguiente:
+Navegador web actualizado (preferiblemente Google Chrome o Microsoft Edge) 
+Conexión a internet estable durante el uso del sistema 
+Acceso a la dirección web (URL) proporcionada por la institución 
+Es importante mantener el navegador actualizado para evitar errores y asegurar que todas las funciones del sistema operen correctamente.
+2.3 Dependencias
+El usuario no necesita realizar instalaciones técnicas ni configuraciones avanzadas para utilizar el sistema. Sin embargo, debe contar con lo siguiente:
+Usuario y contraseña asignados por la institución 
+Acceso a una cuenta de correo electrónico registrada en el sistema 
+Permisos de acceso según el rol asignado 
+En algunos casos, el sistema puede enviar notificaciones o contraseñas temporales al correo electrónico, por lo que es importante que el usuario tenga acceso a este.
+2.4 Permisos y Accesos
+El sistema Biometric Access cuenta con diferentes tipos de usuarios, los cuales tienen acceso a distintas funcionalidades según su rol. Esto permite mantener el orden y la seguridad de la información.
+Los roles definidos en el sistema son:
+Administrador: tiene acceso completo a todos los módulos del sistema, incluyendo la gestión de usuarios, generación de reportes y envío de correos. 
+Coordinador: puede gestionar la mayoría de los módulos operativos del sistema, como personal, equipos, vehículos e ingresos, además de generar reportes y enviar correos. 
+Guarda de Seguridad: tiene acceso a los módulos operativos necesarios para el registro y control de ingresos, así como la gestión de personal, equipos y vehículos. No tiene acceso a la gestión de usuarios, reportes ni correos. 
+Cada usuario debe utilizar únicamente las funciones correspondientes a su rol, evitando el uso indebido del sistema y garantizando un manejo adecuado de la información.
+3. Preparación del Entorno
+Antes de comenzar a utilizar el sistema Biometric Access, el usuario debe realizar una serie de pasos básicos para acceder correctamente a la plataforma. Esta sección describe de manera detallada cómo ingresar al sistema por primera vez y qué aspectos debe tener en cuenta antes de iniciar su uso.
+3.1 Acceso al sistema
+El sistema Biometric Access es una aplicación web, por lo que se accede a través de un navegador de internet sin necesidad de instalar programas adicionales.
+Para ingresar al sistema, siga los siguientes pasos:
+Abrir un navegador web (preferiblemente Google Chrome o Microsoft Edge).
+1068251665571En cualquiera de estos 2 recuadros podrá colocar la dirección URL
+00En cualquiera de estos 2 recuadros podrá colocar la dirección URL
+3859712327750158051511448141504225160165200655229-6350000
+
+En la barra de direcciones, ingresar la dirección del sistema (URL).
+Esta dirección será proporcionada por la institución o por el administrador del sistema.
+Puede presentarse en dos formas:
+Ejemplo 1: http://localhost:8888
+Ejemplo 2: dirección web pública https://biometricaccess-production-4fa1.up.railway.app/login?logout
+Nota: No es necesario que el usuario conozca la diferencia entre estas direcciones.
+Simplemente debe ingresar la URL que le haya sido suministrada para poder acceder al sistema.
+-5530851318895Presionar la tecla Enter para cargar la página.
+00Presionar la tecla Enter para cargar la página.
+81842416535400013410291591129
+El sistema redirigirá automáticamente a la pantalla de inicio de sesión (/login). 
+Página inicial / redirección a login
+ En esta imagen se observa el acceso al sistema desde el navegador web. Al ingresar la URL, el sistema redirige automáticamente a la pantalla de inicio de sesión.
+3.2 Inicio de sesión
+Una vez el usuario se encuentra en la pantalla de inicio de sesión, debe ingresar sus credenciales para acceder al sistema.
+Pasos:
+273422264783Hacer clic en el botón “Iniciar sesión”. 
+
+0Hacer clic en el botón “Iniciar sesión”. 
+
+2385695242433900559701806122Ingresar la contraseña correspondiente. 
+
+0Ingresar la contraseña correspondiente. 
+
+23857861901553002385786146086300673101332594Ingresar el nombre de usuario asignado. 
+
+0Ingresar el nombre de usuario asignado. 
+
+2973795145859529737961872252Formulario de inicio de sesión
+
+En esta imagen se visualiza la pantalla de inicio de sesión, donde el usuario debe ingresar su nombre de usuario y contraseña para acceder al sistema.
+2742301930581Si este mensaje aparece debe verificar que el usuario que ingresó sea el correcto
+0Si este mensaje aparece debe verificar que el usuario que ingresó sea el correcto
+2233386228128328424422234565Mensaje de credenciales incorrectas
+
+En esta imagen se muestra el mensaje que aparece cuando las credenciales ingresadas son incorrectas, indicando al usuario que debe verificar sus datos.
+Ingreso exitoso al sistema (dashboard)
+
+En esta imagen se observa el panel principal del sistema al que se accede después de iniciar sesión correctamente.
+3.3 Primer acceso al sistema
+En caso de que el usuario ingrese por primera vez o tenga una contraseña temporal, el sistema solicitará el cambio de contraseña.
+Pasos:
+Después de iniciar sesión, el sistema redirige automáticamente a la pantalla de primer acceso. 
+12550620719313.Confirmar contraseña. 
+
+003.Confirmar contraseña. 
+
+11926816156632.Ingresar nueva contraseña. 
+
+002.Ingresar nueva contraseña. 
+
+435637213309601.Confirmación de usuario registrado
+01.Confirmación de usuario registrado
+425840123868754.Guardar los cambios para continuar. 
+
+04.Guardar los cambios para continuar. 
+
+3855357256104639852601511482001177290216525900117729017976850016884652145937016889181765300016892821471023Pantalla de cambio de contraseña (primer acceso)
+
+En esta imagen se muestra la pantalla donde el usuario debe ingresar y confirmar una nueva contraseña en su primer ingreso al sistema.
+left2635103Pantalla que confirma ingreso y cambio de contraseña exitoso
+00Pantalla que confirma ingreso y cambio de contraseña exitoso
+Confirmación de cambio de contraseña
+
+En esta imagen se observa el resultado exitoso del cambio de contraseña, permitiendo al usuario acceder al sistema de manera normal.
+3.4 Recuperación de contraseña
+Si el usuario olvida su contraseña, el sistema permite recuperarla de manera sencilla desde la pantalla de inicio de sesión.
+Pasos:
+En la pantalla de inicio de sesión, hacer clic en la opción “¿Olvidó su contraseña?”. 
+Ingresar el usuario o correo electrónico registrado. 
+Confirmar la solicitud. 
+El sistema enviará una nueva contraseña temporal al correo electrónico. 
+6851652232025En caso de olvidar contraseña presiona aquí
+00En caso de olvidar contraseña presiona aquí
+2288086248375730174292472871Opción de recuperación de contraseña
+
+En esta imagen se identifica la opción disponible en la pantalla de inicio de sesión para iniciar el proceso de recuperación de contraseña.
+-2050141749607Ingresa correo o usuario asociados a la persona.
+00Ingresa correo o usuario asociados a la persona.
+12648281899829017329151848122Formulario de recuperación de contraseña
+
+En esta imagen se muestra el formulario donde el usuario debe ingresar su correo o usuario para solicitar una nueva contraseña.
+279401365250Mensaje de confirmación de envío de contraseña temporal
+00Mensaje de confirmación de envío de contraseña temporal
+1308372161262817002581558471Confirmación de envío de contraseña temporal
+
+En esta imagen se visualiza el mensaje que indica que el sistema ha enviado una nueva contraseña temporal al correo electrónico registrado.
+
+En esta imagen se visualiza el correo enviado por sistema Biometric Access para la recuperación de usuario por “olvido de contraseña” con la contraseña temporal que queda habilitada hasta que el usuario vuelva generar ingreso.
+3.6 Consideraciones importantes
+Antes de comenzar a usar el sistema, tenga en cuenta las siguientes recomendaciones:
+Verificar que el usuario y la contraseña estén correctamente digitados. 
+No compartir las credenciales de acceso con otras personas. 
+Mantener la contraseña segura y cambiarla periódicamente. 
+Asegurarse de tener conexión a internet estable durante el uso del sistema. 
+En caso de presentar inconvenientes de acceso, contactar al administrador del sistema. 
+3.7 Configuración del Entorno de Producción
+Para que el sistema Biometric Access pueda ser utilizado por los usuarios finales, primero debe encontrarse habilitado en la dirección web oficial suministrada por la institución o por el responsable de la administración del sistema.
+Antes de iniciar su uso en producción, se debe verificar que:
+El sistema se encuentre publicado y disponible en la dirección web asignada. 
+La URL de acceso haya sido compartida correctamente con los usuarios autorizados. 
+Cada usuario cuente con sus credenciales de acceso. 
+El acceso desde navegador funcione de manera correcta. 
+Los módulos visibles correspondan al rol asignado a cada usuario. 
+Las funciones principales, como inicio de sesión, recuperación de contraseña y acceso al panel principal, se encuentren habilitadas. 
+Una vez el sistema esté disponible en la dirección oficial, el usuario únicamente deberá abrir el navegador, ingresar la URL suministrada e iniciar sesión con sus credenciales.
+ Nota: La publicación técnica del sistema y su disponibilidad en internet son gestionadas por el personal encargado de la administración o soporte, por lo que el usuario final no necesita realizar configuraciones adicionales.
+3.8 Variables de Entorno
+Para el uso del sistema Biometric Access, el usuario final no necesita configurar variables técnicas ni realizar ajustes avanzados en el equipo.
+Sin embargo, para poder acceder y utilizar correctamente la plataforma, es importante contar con la siguiente información básica:
+Dirección web del sistema (URL): corresponde al enlace proporcionado por la institución para ingresar a la plataforma. 
+Usuario asignado: nombre de usuario entregado para el acceso al sistema. 
+Contraseña: clave personal suministrada inicialmente o actualizada por el propio usuario. 
+Correo electrónico registrado: necesario para procesos como recuperación de contraseña y recepción de credenciales temporales. 
+Rol asignado: determina las opciones y módulos que el usuario puede visualizar dentro del sistema. 
+Estas configuraciones son suficientes para que el usuario pueda operar la plataforma de manera normal.
+ Nota: Las variables técnicas internas del sistema, como configuraciones de base de datos, correo, seguridad o servicios del servidor, no hacen parte del manejo del usuario final y corresponden al manual técnico del proyecto.
+4. Uso del Sistema
+Es importante tener en cuenta que las opciones disponibles dentro del sistema dependen del rol asignado a cada usuario. Esto significa que no todos los usuarios visualizan los mismos módulos ni pueden realizar las mismas acciones. Por ejemplo, un administrador tendrá acceso completo al sistema, mientras que un guarda de seguridad solo podrá acceder a los módulos necesarios para el control operativo.
+A continuación, se describe el funcionamiento general del sistema y la utilidad de cada uno de sus módulos.
+Panel Principal (Dashboard)
+El panel principal es la primera pantalla que visualiza el usuario después de iniciar sesión correctamente en el sistema.
+Desde este panel, el usuario puede:
+Visualizar la información general del sistema 
+Identificar su usuario activo en la parte superior derecha 
+Acceder a los diferentes módulos mediante el menú lateral 
+Navegar entre las distintas funcionalidades según su rol 
+41046402246629Información de perfil ingresado
+00Información de perfil ingresado
+4371340188468016948151941830Panel lateral de opciones de usuario
+00Panel lateral de opciones de usuario
+12376152075180120904069405546990522605Vista general del panel principal
+
+En esta imagen se observa la interfaz principal del sistema Biometric Access, donde se visualiza el nombre del sistema en la parte superior, el usuario activo y el menú lateral de navegación.
+4495165812800Identificación del usuario activo
+
+En esta imagen se muestra la ubicación del usuario que ha iniciado sesión, visible en la parte superior derecha de la pantalla.
+Navegación dentro del sistema
+El sistema cuenta con un menú lateral que permite acceder a los diferentes módulos disponibles según el rol del usuario.
+En el caso mostrado, el usuario tiene acceso a los siguientes módulos:
+Panel 
+Usuarios 
+Personal 
+Equipos 
+Vehículos 
+Ingresos 
+Reportes 
+Correos 
+Acceso a los módulos
+Pasos:
+Ubicar el menú lateral izquierdo. 
+Identificar el módulo al que desea ingresar. 
+Hacer clic sobre la opción correspondiente. 
+Esperar a que el sistema cargue la información. 
+19043653194050left133667500Menú lateral de navegación
+
+En esta imagen se observa el menú lateral del sistema, donde se encuentran las opciones disponibles para navegar entre los módulos.
+3390265889000Este módulo permite administrar las cuentas que tienen acceso al sistema.
+
+0Este módulo permite administrar las cuentas que tienen acceso al sistema.
+
+Selección del módulo “Usuarios”
+
+En esta imagen se muestra la opción “Usuarios” seleccionada en el menú, lo que indica que el usuario ha ingresado a este módulo.
+36855402039620Al completar los datos y dar Click en “Registrar usuario” el sistema genera un usuario y una clave temporal los cuales se enviarán al correo asociado
+00Al completar los datos y dar Click en “Registrar usuario” el sistema genera un usuario y una clave temporal los cuales se enviarán al correo asociado
+215201524390350
+
+37236402136775755652041525Acá se muestra el listado de usuarios registrados con las opciones para cada uno de estos
+00Acá se muestra el listado de usuarios registrados con las opciones para cada uno de estos
+47237651508125
+Este módulo permite:
+registrar nuevos usuarios 
+asignar roles 
+consultar usuarios 
+actualizar información 
+inhabilitar usuarios 
+generar credenciales 
+Define quién puede ingresar al sistema y qué puede hacer.
+MÓDULO PERFIL
+2180590683260El sistema inicia una descarga del carnet del usuario elegido 
+
+00El sistema inicia una descarga del carnet del usuario elegido 
+
+28949652521585Al dar Click en esta opción
+00Al dar Click en esta opción
+37712657118354323715264541046761402597785419989066421000Gestión de perfil de usuario
+
+Se observa la sección de perfil, donde el usuario puede consultar y actualizar su información personal, así como cambiar su contraseña.
+En esta imagen se observa el carnet que el sistema genera con el cual podemos realizar un ingreso rápido a la sede.
+Este módulo corresponde a la cuenta del usuario.
+Permite:
+consultar datos personales 
+actualizar información 
+cambiar contraseña 
+cargar foto 
+descargar carnet 
+ Permite al usuario gestionar su propia información
+MÓDULO PERSONAL
+3609340973455Aquí se registran las personas que ingresan a la institución.
+00Aquí se registran las personas que ingresan a la institución.
+Vista del módulo Gestión de personal
+ Se muestra el módulo de gestión de personal, donde se registran las personas que ingresan al sistema, incluyendo sus datos básicos y perfil.
+12947651078230En esta casilla el sistema permite desplegar la información y elegir el tipo de perfil del usuario que se desea registrar
+00En esta casilla el sistema permite desplegar la información y elegir el tipo de perfil del usuario que se desea registrar
+3561715137350542379901011555
+487616517462503352165803276En la misma pantalla se ubica un listado de registros de las personas registradas en el sistema.
+00En la misma pantalla se ubica un listado de registros de las personas registradas en el sistema.
+
+Este módulo permite gestionar las personas registradas en el sistema.
+Permite:
+registrar personal o visitantes 
+asignar perfiles 
+consultar información 
+actualizar datos 
+inhabilitar registros 
+generar y visualizar código QR 
+MÓDULO EQUIPOS
+37617401016635Controla los equipos que ingresan con las personas
+00Controla los equipos que ingresan con las personas
+Vista del módulo Equipos
+
+Se observa la pantalla del módulo de equipos, donde se registran y gestionan los dispositivos asociados al personal.
+29235401572261El equipo debe asociarse a un usuario o personal registrado previamente
+00El equipo debe asociarse a un usuario o personal registrado previamente
+3475990214376046183551610360Acciones que puede realizar son inhabilitar o actualizar 
+00Acciones que puede realizar son inhabilitar o actualizar 
+5076190213423513804902439035
+Equipos
+Este módulo permite registrar equipos asociados a una persona.
+Permite:
+registrar equipos 
+asociarlos a un usuario o visitante 
+consultar equipos 
+actualizar información 
+controlar su estado 
+MÓDULO VEHÍCULOS
+4256405530225Permite controlar el ingreso de vehículos.
+
+00Permite controlar el ingreso de vehículos.
+
+Vista del módulo Vehículos
+Se muestra el módulo de vehículos, el cual permite registrar y consultar los vehículos vinculados al personal.
+34378901671955Mensaje de confirmación al llenar datos 
+00Mensaje de confirmación al llenar datos 
+38284151157605113665614680
+-6351727200Listado de vehículos registrados con su usuario asociado
+00Listado de vehículos registrados con su usuario asociado
+970915228917513328652041525
+Este módulo permite gestionar los vehículos asociados al personal.
+Permite:
+registrar vehículos 
+asociarlos a una persona 
+consultar registros 
+actualizar información 
+inhabilitar vehículos 
+MÓDULO INGRESOS
+13900152254885La opción 1 es registrando los datos que se muestran en pantalla 
+00La opción 1 es registrando los datos que se muestran en pantalla 
+207581518643601
+001
+350393016357602
+002
+32188151445260223774014452603418205959485Este módulo tiene 2 opciones de ingreso.
+00Este módulo tiene 2 opciones de ingreso.
+39998652759710Aquí se realiza el control de acceso en tiempo real.
+
+0Aquí se realiza el control de acceso en tiempo real.
+
+Vista del módulo Ingresos
+Se observa el módulo de ingresos, donde se registran las entradas y salidas del personal dentro de la institución.
+Es uno de los módulos más importantes del sistema.
+Permite:
+registrar entradas del personal 
+definir tipo de ingreso (peatonal, con equipo o vehículo) 
+asociar equipos o vehículos 
+registrar observaciones 
+controlar salidas 
+consultar ingresos 
+
+
+
+
+
+
+MÓDULO QR
+43427651035685Agiliza el proceso de ingreso en portería.
+
+00Agiliza el proceso de ingreso en portería.
+
+Ingreso rápido mediante código QR3837940376555La opción 2 abre esta pantalla la cual escanea QR generado por registro previo
+00La opción 2 abre esta pantalla la cual escanea QR generado por registro previo
+ Se muestra la funcionalidad de ingreso rápido mediante código QR, que permite identificar a una persona y registrar su ingreso de forma ágil.
+
+3676015307975Después del escaneo el sistema muestra esta pantalla en la cual puede informar si quien ingresa tiene  equipo, vehículo o ingresa como peatón
+00Después del escaneo el sistema muestra esta pantalla en la cual puede informar si quien ingresa tiene  equipo, vehículo o ingresa como peatón
+
+31140402035809Si desea puede registrar un nuevo equipo.
+00Si desea puede registrar un nuevo equipo.
+right635635Si el usuario cuenta con equipo o vehículo anteriormente guardado el sistema la muestra por defecto
+00Si el usuario cuenta con equipo o vehículo anteriormente guardado el sistema la muestra por defecto
+32664402464435004933315130238500271399026930351951989161671000
+
+Permite registrar ingresos de manera rápida mediante escaneo.
+Permite:
+escanear código QR 
+identificar automáticamente a la persona 
+registrar ingreso sin digitar datos manualmente 
+MÓDULO REPORTES
+36379153016885Click aquí para generar el pdf
+00Click aquí para generar el pdf
+4380865281686026758901607185Ingrese las fechas en las cuales necesita validar un reporte y elija el filtro necesario
+00Ingrese las fechas en las cuales necesita validar un reporte y elija el filtro necesario
+42475152454910003761740978535Sirve para control, seguimiento y análisis de información.
+00Sirve para control, seguimiento y análisis de información.
+Generación de reportes 
+Se visualiza el módulo de reportes, donde el usuario puede generar documentos en formato PDF con información del sistema.
+29616402319655Al dar Click en “generar pdf”, este es un ejemplo del pdf que genera dependiendo de los filtros que haya elegido y muestra la información solicitada por el personal.
+00Al dar Click en “generar pdf”, este es un ejemplo del pdf que genera dependiendo de los filtros que haya elegido y muestra la información solicitada por el personal.
+
+Permite:
+generar reportes de ingresos 
+reportes de personal 
+reportes de equipos 
+reportes de vehículos 
+aplicar filtros
+
+MÓDULO CORREOS
+31045151579880En esta opción el destinatario del correo solo puede ser quien se ha registrado con anterioridad en el sistema
+00En esta opción el destinatario del correo solo puede ser quien se ha registrado con anterioridad en el sistema
+center2599055Elija el destinatario
+00Elija el destinatario
+224663027698704095115664210Facilita la comunicación institucional.
+00Facilita la comunicación institucional.
+Envío de correos masivos 
+Se muestra el módulo de correos, el cual permite enviar mensajes a usuarios o personal registrado en el sistema.
+36188651273176Puede elegir entre usuarios activos o todos 
+00Puede elegir entre usuarios activos o todos 
+3885565103505026377902446655Click aquí para enviar correo escrito.
+00Click aquí para enviar correo escrito.
+2190115259905513233402484755
+527812217818090039998652317750Después de enviar correos el sistema confirma con este mensaje 
+00Después de enviar correos el sistema confirma con este mensaje 
+13042901212850
+Esta imagen confirma el correo masivo enviado desde el sistema de Biometric Access.
+Permite:
+enviar correos masivos 
+seleccionar destinatarios 
+enviar mensajes a personal o usuarios 
+
+ 4.3 Consideraciones sobre la navegación
+Los módulos visibles pueden variar dependiendo del rol del usuario. 
+No todos los usuarios tienen acceso a todas las opciones del sistema. 
+Las opciones del menú pueden cambiar según los permisos asignados. 
+Es importante verificar que se esté utilizando el módulo correcto antes de realizar cualquier acción. 
+5. Configuración Post-Uso
+Una vez finalizado el uso del sistema Biometric Access, es importante que el usuario realice una verificación general de la información registrada y del funcionamiento de la plataforma. Esta validación permite asegurar que las acciones realizadas se ejecutaron correctamente y que los datos almacenados son consistentes.
+En primer lugar, se recomienda revisar que la información ingresada haya sido guardada de manera adecuada. Esto implica confirmar que los registros creados o modificados se visualicen correctamente dentro de los módulos correspondientes, así como verificar que los ingresos y salidas se encuentren reflejados en el sistema según lo esperado.
+Adicionalmente, es importante comprobar que los reportes generados contengan la información correcta, especialmente cuando se utilizan como soporte para procesos de control o seguimiento. Esta revisión contribuye a evitar inconsistencias y garantiza la confiabilidad de los datos.
+Por otra parte, el usuario debe aplicar buenas prácticas durante el uso del sistema, como verificar la información antes de guardarla, evitar la duplicidad de registros y utilizar cada módulo de acuerdo con su finalidad. Asimismo, se recomienda mantener actualizados los datos personales y no compartir las credenciales de acceso con terceros, con el fin de preservar la seguridad de la información.
+Finalmente, el sistema permite realizar consultas en cualquier momento, por lo que es recomendable efectuar revisiones periódicas de los registros almacenados. Esto facilita el seguimiento de la información y contribuye a mantener un control adecuado sobre los datos gestionados dentro de la plataforma.
+6. Solución de Problemas
+Durante el uso del sistema Biometric Access, pueden presentarse algunas situaciones que afecten el correcto funcionamiento de la plataforma. A continuación, se describen los errores más comunes junto con sus posibles soluciones, así como algunas preguntas frecuentes que pueden surgir durante la operación del sistema.
+6.1 Errores comunes
+A continuación, se presentan los inconvenientes más frecuentes y la forma de solucionarlos:
+No se puede iniciar sesión
+Este problema se presenta cuando el usuario ingresa credenciales incorrectas.
+Se recomienda verificar el usuario y la contraseña digitados. En caso de no recordar la contraseña, utilizar la opción de recuperación disponible en la pantalla de inicio de sesión. 
+El sistema no permite guardar información
+Puede ocurrir cuando existen campos obligatorios sin diligenciar o con datos incorrectos.
+Se debe revisar el formulario y asegurarse de completar toda la información requerida antes de guardar. 
+Registro duplicado de información
+El sistema no permite registrar datos repetidos como número de documento, correo electrónico, serial de equipo o placa de vehículo.
+Se recomienda verificar previamente si el registro ya existe en el sistema. 
+No se puede registrar un nuevo ingreso
+Esto sucede cuando la persona ya cuenta con un ingreso activo.
+En este caso, es necesario registrar la salida correspondiente antes de realizar un nuevo ingreso. 
+El código QR no funciona correctamente
+Puede ocurrir cuando el código no es legible o la persona no está registrada en el sistema.
+Se recomienda verificar el estado del código o ingresar los datos manualmente. 
+No se envían correos electrónicos
+Este problema puede deberse a que el sistema no cuenta con configuración de correo activa o no existen destinatarios válidos.
+Se debe verificar que el usuario tenga un correo registrado y que el sistema esté habilitado para el envío. 
+El sistema no carga correctamente
+Puede presentarse por problemas de conexión a internet o navegador desactualizado.
+Se recomienda verificar la conexión y actualizar el navegador web. 
+6.2 Preguntas frecuentes (FAQ)
+A continuación, se presentan algunas preguntas comunes junto con sus respectivas respuestas:
+¿Puedo eliminar un registro del sistema?
+No. El sistema no permite eliminar registros de forma permanente. En su lugar, se pueden inhabilitar para evitar su uso. 
+¿Por qué no puedo ver algunos módulos del sistema?
+Esto depende del rol asignado al usuario. No todos los usuarios tienen acceso a todas las funcionalidades. 
+¿Qué hago si olvido mi contraseña?
+Debe utilizar la opción “¿Olvidó su contraseña?” en la pantalla de inicio de sesión para recibir una nueva clave temporal en su correo electrónico. 
+¿Por qué no se guarda la información que ingreso?
+Puede deberse a campos incompletos o errores en los datos ingresados. Se recomienda revisar la información antes de guardarla. 
+¿Cómo sé si un registro fue creado correctamente?
+El sistema mostrará un mensaje de confirmación indicando que el proceso se realizó exitosamente. 
+7. Mantenimiento y Actualizaciones
+El sistema Biometric Access es una aplicación web administrada por el equipo técnico de la institución, por lo que las actividades de mantenimiento y actualización no requieren intervención directa por parte del usuario final.
+Las actualizaciones del sistema se realizan de manera periódica con el fin de mejorar el rendimiento, corregir posibles errores y agregar nuevas funcionalidades. Estas mejoras se implementan de forma controlada, procurando no afectar la operación normal de los usuarios.
+Durante estos procesos, es posible que el sistema presente breves interrupciones o cambios en la interfaz. En estos casos, se recomienda al usuario cerrar sesión y volver a ingresar después de unos minutos para asegurar el correcto funcionamiento de la plataforma.
+Asimismo, es importante que el usuario utilice el sistema de manera adecuada, evitando acciones incorrectas o el uso indebido de las funcionalidades, ya que esto contribuye a mantener la estabilidad y seguridad de la información.
+En caso de detectar fallas recurrentes o comportamientos inusuales en el sistema, se debe informar al administrador o al área de soporte para su respectiva revisión.
+7.1 Actualización del sistema
+Las actualizaciones del sistema son gestionadas por el equipo técnico encargado, por lo que el usuario no necesita realizar ninguna acción para instalarlas.
+Estas actualizaciones pueden incluir:
+Mejoras en el funcionamiento del sistema 
+Corrección de errores detectados 
+Optimización de procesos 
+Incorporación de nuevas funcionalidades 
+Nota: Se recomienda al usuario estar atento a cualquier cambio en la interfaz o en el funcionamiento del sistema después de una actualización.
+7.2 Uso continuo del sistema
+Para garantizar un correcto funcionamiento del sistema a lo largo del tiempo, se recomienda al usuario:
+Utilizar el sistema únicamente para las funciones establecidas 
+Mantener actualizados sus datos personales 
+Cerrar sesión al finalizar el uso del sistema 
+Reportar cualquier inconveniente al administrador 
+El uso adecuado del sistema contribuye a mantener la integridad de la información y el buen desempeño de la plataforma.
+8. Documentación y Contacto
+El sistema Biometric Access cuenta con documentación complementaria que permite ampliar la información sobre su funcionamiento, así como con canales de soporte para atender cualquier inconveniente presentado durante su uso.
+8.1 Documentación adicional
+Además del presente manual de usuario, el sistema puede contar con otros documentos de apoyo que facilitan su comprensión e implementación dentro de la institución.
+Entre los principales documentos relacionados se encuentran:
+Manual técnico: describe la arquitectura del sistema, configuración, base de datos y aspectos internos de desarrollo. 
+Plan de capacitación: orienta el proceso de formación de los usuarios en el manejo del sistema. 
+Guías o instructivos internos: materiales utilizados para apoyar la operación en contextos específicos. 
+Estos documentos son utilizados principalmente por el personal técnico o administrativo encargado del sistema.
+8.2 Soporte y contacto
+En caso de presentar inconvenientes durante el uso del sistema, el usuario puede comunicarse a través de los siguientes canales de atención:
+Correo electrónico: contacto@biometricaccess.com 
+Teléfono: +57 300 123 4567 
+Dirección: Carrera 13 # 65 - 10, Centro de Servicios Financieros 
+Se recomienda que, al momento de solicitar soporte, el usuario describa claramente el problema presentado, indicando el módulo en el que ocurrió y, si es posible, adjunte evidencia como capturas de pantalla. Esto permitirá una atención más rápida y efectiva.
+Nota: Es recomendable describir claramente el problema presentado, indicando el módulo en el que ocurrió y, de ser posible, adjuntar evidencia (capturas de pantalla).
+9. Anexos
+Los anexos contienen información complementaria que apoya la comprensión del sistema y su funcionamiento. En el contexto del manual de usuario, esta sección incluye ejemplos generales y referencias útiles para el uso de la plataforma.
+9.1 Configuraciones de ejemplo
+Para facilitar el uso del sistema, se pueden considerar ejemplos básicos de configuración como:
+Dirección de acceso al sistema (URL proporcionada por la institución) 
+Ejemplo de usuario asignado para pruebas 
+Ejemplo de correo electrónico para recepción de notificaciones 
+Configuración básica de acceso desde navegador 
+Nota: Estas configuraciones son de carácter general y no requieren conocimientos técnicos por parte del usuario.
+9.2 Información complementaria
+Esta sección puede incluir elementos adicionales que apoyen el uso del sistema, tales como:
+Ejemplos de registros (personal, equipos, vehículos) 
+Ejemplo de generación de reportes 
+Ejemplo de envío de correos desde el sistema 
+Buenas prácticas de uso 
+Estos elementos permiten al usuario comprender mejor el funcionamiento del sistema mediante ejemplos prácticos.
+		
+		
+		
+
+
